@@ -12,12 +12,12 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1E3A8A',        // Navy Blue (#1E3A8A) - Utama: header, navbar, judul
-                        primaryLight: '#EFF6FF',   // Biru muda lembut
-                        accent: '#F59E0B',         // Golden Yellow (#F59E0B) - Aksen CTA
-                        accentHover: '#D97706',    // Amber (#D97706) - Aksen Hover/Tautan
-                        dark: '#1E3A8A',           // Navy Blue untuk judul
-                        lightbg: '#F3F4F6',        // Light Gray (#F3F4F6) - Background teks
+                        primary: '#0065FF',        // Royal Blue (#0065FF) - Trello/Atlassian style
+                        primaryLight: '#DEEBFF',   // Biru muda lembut
+                        accent: '#F59E0B',         // Golden Amber (#F59E0B) - Selaras Logo SI UTM
+                        accentHover: '#D97706',    // Deep Amber (#D97706)
+                        dark: '#172B4D',           // Dark Navy (#172B4D)
+                        lightbg: '#F4F5F7',        // Soft Gray / Light Neutral (#F4F5F7)
                     },
                     fontFamily: {
                         sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
@@ -32,19 +32,19 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #F3F4F6;
+            background: #F4F5F7;
         }
         ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: #DFE1E6;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #1E3A8A;
+            background: #0065FF;
         }
     </style>
     @stack('styles')
 </head>
-<body class="font-sans text-slate-800 leading-[1.6] bg-white antialiased selection:bg-amber-100 selection:text-amber-800">
+<body class="font-sans text-[#172B4D] leading-[1.6] bg-white antialiased selection:bg-[#DEEBFF] selection:text-[#0052CC]">
     @include('components.navbar')
 
     @yield('content')

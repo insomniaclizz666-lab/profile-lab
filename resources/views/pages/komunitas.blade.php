@@ -366,39 +366,39 @@ services:
          1. HEADER BANNER KOMUNITAS
          Latar gradient soft blue ke white senada dengan Halaman Riset
          ========================================== -->
-    <header class="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-white py-16 md:py-24 border-b border-slate-100">
-        <div class="relative max-w-screen-2xl mx-auto px-8 md:px-16">
-            <div class="max-w-4xl mx-auto text-center space-y-5">
+    <header class="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-white py-10 md:py-14 border-b border-slate-100">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
                 
                 <!-- Tagline Kicker Amber -->
-                <span data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="100" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-2">
+                <span data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="100" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-1">
                     <i class="fa-solid fa-comments text-[#D97706] mr-1.5"></i> Forum Terbuka Civitas Laboratorium SI
                 </span>
 
                 <!-- Judul H1 -->
-                <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-5xl mx-auto">
+                <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-4xl mx-auto">
                     KOMUNITAS & FORUM DISKUSI
                 </h1>
 
                 <!-- Deskripsi -->
-                <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-slate-600 max-w-3xl mx-auto text-base sm:text-lg md:text-xl mt-6 leading-relaxed font-normal">
+                <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-slate-600 max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-3 leading-relaxed font-normal">
                     Ruang kolaborasi teknis mahasiswa, asisten lab, dosen, dan alumni untuk memecahkan kendala pemrograman, berbagi snippet kode, dan berdiskusi seputar riset teknologi informasi.
                 </p>
 
                 <!-- Box Statistik Ringkas -->
-                <div data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="400" class="pt-6 max-w-3xl mx-auto">
-                    <div class="grid grid-cols-3 gap-3 p-6 sm:p-8 bg-[#EEF5FF] rounded-3xl border border-blue-100 text-center shadow-xs">
+                <div data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="400" class="pt-4 max-w-2xl mx-auto">
+                    <div class="grid grid-cols-3 gap-3 p-4 sm:p-5 bg-[#EEF5FF] rounded-2xl border border-blue-100 text-center shadow-2xs">
                         <div>
-                            <span class="block text-3xl sm:text-4xl font-extrabold text-[#1E3A8A] tracking-tight" id="stat-threads-count">{{ count($threads) }}</span>
-                            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#D97706] mt-2 block">Topik Diskusi</span>
+                            <span class="block text-2xl sm:text-3xl font-extrabold text-[#1E3A8A] tracking-tight" id="stat-threads-count">{{ count($threads) }}</span>
+                            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#D97706] mt-1.5 block">Topik Diskusi</span>
                         </div>
                         <div class="border-x border-blue-200/70 px-2 sm:px-4">
-                            <span class="block text-3xl sm:text-4xl font-extrabold text-[#1E3A8A] tracking-tight">450+</span>
-                            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#D97706] mt-2 block">Anggota Aktif</span>
+                            <span class="block text-2xl sm:text-3xl font-extrabold text-[#1E3A8A] tracking-tight">450+</span>
+                            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#D97706] mt-1.5 block">Anggota Aktif</span>
                         </div>
                         <div>
-                            <span class="block text-3xl sm:text-4xl font-extrabold text-[#1E3A8A] tracking-tight" id="stat-solved-count">4</span>
-                            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#D97706] mt-2 block">Solusi Terpecahkan</span>
+                            <span class="block text-2xl sm:text-3xl font-extrabold text-[#1E3A8A] tracking-tight" id="stat-solved-count">4</span>
+                            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#D97706] mt-1.5 block">Solusi Terpecahkan</span>
                         </div>
                     </div>
                 </div>
@@ -412,8 +412,8 @@ services:
          2. BILAH AKSI UTAMA (MAIN ACTION BAR)
          Filter Tab Segmented (Terbaru/Populer/Belum Terjawab) & Tombol Buat Topik
          ========================================== -->
-    <nav class="sticky top-20 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs py-3.5 mb-8" aria-label="Bilah filter topik diskusi">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <nav class="sticky top-16 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs py-2.5 sm:py-3 mb-6" aria-label="Bilah filter topik diskusi">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             
             <!-- Segmented Control Filter Tabs -->
             <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80 w-full sm:w-auto" role="tablist" aria-label="Filter status diskusi">
@@ -468,7 +468,7 @@ services:
                     type="button" 
                     id="btn-open-thread-modal"
                     onclick="openNewThreadModal(this)" 
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 hover:shadow-lg transition active:scale-95 focus:outline-hidden focus:ring-2 focus:ring-[#F59E0B] focus:ring-offset-2"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-xs sm:text-sm shadow-sm shadow-amber-500/20 hover:shadow-md transition active:scale-95 focus:outline-hidden focus:ring-2 focus:ring-[#F59E0B] focus:ring-offset-2"
                 >
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Buat Diskusi Baru</span>
@@ -483,7 +483,7 @@ services:
          LAYOUT DUA KOLOM: 75% Konten Thread vs 25% Sidebar
          Grid 12 kolom (lg:col-span-9 dan lg:col-span-3)
          ========================================== -->
-    <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="grid grid-cols-12 gap-8">
             
             <!-- ==========================================
@@ -653,7 +653,7 @@ services:
                 </div>
 
                 <!-- Empty State (Bila Filter Tidak Menemukan Data) -->
-                <div id="threads-empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300 shadow-2xs">
+                <div id="threads-empty-state" class="hidden text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-slate-300 shadow-2xs">
                     <div class="w-16 h-16 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center text-[#1E3A8A] mb-4 text-2xl">
                         <i class="fa-regular fa-comments"></i>
                     </div>
@@ -829,7 +829,7 @@ services:
         <div class="absolute inset-0" onclick="closeNewThreadModal()"></div>
 
         <!-- Panel Modal -->
-        <div class="relative bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden transform scale-95 transition-all duration-300 z-10 max-h-[90vh] flex flex-col">
+        <div class="relative bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden transform scale-95 transition-all duration-300 z-10 max-h-[90vh] flex flex-col">
             
             <!-- Modal Header -->
             <div class="bg-[#1E3A8A] px-6 py-5 text-white flex items-center justify-between">

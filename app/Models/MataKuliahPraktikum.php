@@ -18,6 +18,8 @@ class MataKuliahPraktikum extends Model
         'jam_selesai',
         'kelas',
         'dosen_pengampu',
+        'slug',
+        'deskripsi',
     ];
 
     public function ruangLab()

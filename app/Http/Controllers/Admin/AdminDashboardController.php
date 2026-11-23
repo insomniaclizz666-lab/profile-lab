@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Peminjaman;
+use App\Models\PeminjamanLaboratorium;
+use App\Models\LabBlackoutDate;
 use App\Models\ModulPraktikum;
 use App\Models\MataKuliahPraktikum;
 use App\Models\RuangLab;
@@ -19,6 +21,7 @@ use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\Testimoni;
 use App\Models\Layanan;
+use App\Models\PengaturanHalaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -79,42 +82,141 @@ class AdminDashboardController extends Controller
     }
 
     /**
+     * MODUL PEMINJAMAN LABORATORIUM (Kelola booking ruang lab - Laboran & Superadmin).
+     */
+    public function peminjamanLab(Request $request): View
+    {
+        $query = PeminjamanLaboratorium::with('ruangLab')->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('ruang_lab_id')) {
+            $query->where('ruang_lab_id', $request->ruang_lab_id);
+        }
+
+        $bookings    = $query->paginate(15)->withQueryString();
+        $ruangLabs   = RuangLab::where('is_active', true)->orderBy('kode')->get();
+        $blackouts   = LabBlackoutDate::with('ruangLab')->where('is_active', true)->orderBy('tanggal_mulai', 'desc')->get();
+        $stats       = [
+            'total'    => PeminjamanLaboratorium::count(),
+            'pending'  => PeminjamanLaboratorium::where('status', 'Pending')->count(),
+            'approved' => PeminjamanLaboratorium::where('status', 'Approved')->count(),
+            'rejected' => PeminjamanLaboratorium::where('status', 'Rejected')->count(),
+        ];
+
+        return view('admin.peminjaman-lab.index', compact('bookings', 'ruangLabs', 'blackouts', 'stats'));
+    }
+
+    /**
+     * Admin: Tambah blackout date untuk lab.
+     */
+    public function storeBlackout(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ruang_lab_id'    => 'nullable|exists:ruang_lab,id',
+            'tanggal_mulai'   => 'required|date',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'keterangan'      => 'required|string|max:255',
+        ]);
+
+        LabBlackoutDate::create([
+            'ruang_lab_id'    => $validated['ruang_lab_id'],
+            'tanggal_mulai'   => $validated['tanggal_mulai'],
+            'tanggal_selesai' => $validated['tanggal_selesai'],
+            'keterangan'      => $validated['keterangan'],
+            'is_active'       => true,
+        ]);
+
+        return back()->with('success', 'Blackout date berhasil ditambahkan.');
+    }
+
+    /**
+     * Admin: Hapus blackout date.
+     */
+    public function destroyBlackout(LabBlackoutDate $blackout): RedirectResponse
+    {
+        $blackout->delete();
+        return back()->with('success', 'Blackout date berhasil dihapus.');
+    }
+
+    /**
      * MODUL MODUL PRAKTIKUM (Kelola berkas modul praktikum - Laboran & Superadmin).
      */
     public function modul(): View
     {
-        $modulList = ModulPraktikum::with('mataKuliah.ruangLab')->latest()->paginate(15);
-        $mataKuliah = MataKuliahPraktikum::all();
+        $modulList  = ModulPraktikum::with('mataKuliah.ruangLab')->orderBy('mata_kuliah_id')->orderBy('urutan')->paginate(15);
+        $mataKuliah = MataKuliahPraktikum::orderBy('semester')->orderBy('nama')->get();
+        $heroBanner = PengaturanHalaman::where('page_key', 'modul_praktikum_hero')->first();
 
-        return view('admin.modul.index', compact('modulList', 'mataKuliah'));
+        return view('admin.modul.index', compact('modulList', 'mataKuliah', 'heroBanner'));
+    }
+
+    public function updateBannerModul(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'hero_title'      => 'required|string|max:255',
+            'hero_subtitle'   => 'nullable|string',
+            'hero_badge_text' => 'nullable|string|max:100',
+            'hero_image'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $banner = PengaturanHalaman::firstOrNew(['page_key' => 'modul_praktikum_hero']);
+
+        if ($request->hasFile('hero_image')) {
+            if ($banner->hero_image_path && !str_starts_with($banner->hero_image_path, 'http') && Storage::disk('public')->exists($banner->hero_image_path)) {
+                Storage::disk('public')->delete($banner->hero_image_path);
+            }
+            $banner->hero_image_path = $request->file('hero_image')->store('banners', 'public');
+        }
+
+        $banner->hero_title      = $validated['hero_title'];
+        $banner->hero_subtitle   = $validated['hero_subtitle'] ?? null;
+        $banner->hero_badge_text = $validated['hero_badge_text'] ?? null;
+        $banner->is_active       = true;
+        $banner->save();
+
+        return back()->with('success', 'Banner halaman modul praktikum berhasil diperbarui.');
     }
 
     public function storeModul(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'mata_kuliah_id' => 'required|exists:mata_kuliah_praktikum,id',
+            'urutan'         => 'nullable|integer|min:1',
             'judul'          => 'required|string|max:255',
             'versi'          => 'nullable|string|max:20',
-            'file_modul'     => 'required|file|mimes:pdf,zip,rar,doc,docx|max:20480', // max 20MB
+            'ringkasan'      => 'nullable|string|max:1000',
+            'is_published'   => 'nullable|boolean',
+            'file_modul'     => 'required|file|mimes:pdf|max:25600', // max 25MB (PDF only)
         ]);
 
-        $filePath = $request->file('file_modul')->store('modul_praktikum', 'public');
+        // Simpan ke private/local storage agar terlindungi dari direct public link
+        $filePath = $request->file('file_modul')->store('modul_praktikum', 'local');
 
         ModulPraktikum::create([
             'mata_kuliah_id' => $validated['mata_kuliah_id'],
+            'urutan'         => $validated['urutan'] ?? 1,
             'judul'          => $validated['judul'],
+            'slug'           => Str::slug($validated['judul']) . '-' . uniqid(),
             'versi'          => $validated['versi'] ?? '1.0',
+            'ringkasan'      => $validated['ringkasan'] ?? null,
+            'is_published'   => $request->has('is_published') ? (bool) $request->is_published : true,
             'file_path'      => $filePath,
             'published_at'   => now(),
         ]);
 
-        return back()->with('success', 'Modul praktikum berhasil diunggah.');
+        return back()->with('success', 'Modul praktikum berhasil diunggah ke penyimpanan terproteksi.');
     }
 
     public function destroyModul(ModulPraktikum $modul): RedirectResponse
     {
-        if ($modul->file_path && Storage::disk('public')->exists($modul->file_path)) {
-            Storage::disk('public')->delete($modul->file_path);
+        if ($modul->file_path) {
+            if (Storage::disk('local')->exists($modul->file_path)) {
+                Storage::disk('local')->delete($modul->file_path);
+            } elseif (Storage::disk('public')->exists($modul->file_path)) {
+                Storage::disk('public')->delete($modul->file_path);
+            }
         }
         $modul->delete();
 
@@ -125,21 +227,31 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'mata_kuliah_id' => 'required|exists:mata_kuliah_praktikum,id',
+            'urutan'         => 'nullable|integer|min:1',
             'judul'          => 'required|string|max:255',
             'versi'          => 'nullable|string|max:20',
-            'file_modul'     => 'nullable|file|mimes:pdf,zip,rar,doc,docx|max:20480',
+            'ringkasan'      => 'nullable|string|max:1000',
+            'is_published'   => 'nullable|boolean',
+            'file_modul'     => 'nullable|file|mimes:pdf|max:25600',
         ]);
 
         if ($request->hasFile('file_modul')) {
-            if ($modul->file_path && Storage::disk('public')->exists($modul->file_path)) {
-                Storage::disk('public')->delete($modul->file_path);
+            if ($modul->file_path) {
+                if (Storage::disk('local')->exists($modul->file_path)) {
+                    Storage::disk('local')->delete($modul->file_path);
+                } elseif (Storage::disk('public')->exists($modul->file_path)) {
+                    Storage::disk('public')->delete($modul->file_path);
+                }
             }
-            $modul->file_path = $request->file('file_modul')->store('modul_praktikum', 'public');
+            $modul->file_path = $request->file('file_modul')->store('modul_praktikum', 'local');
         }
 
         $modul->mata_kuliah_id = $validated['mata_kuliah_id'];
+        $modul->urutan         = $validated['urutan'] ?? $modul->urutan;
         $modul->judul          = $validated['judul'];
         $modul->versi          = $validated['versi'] ?? $modul->versi;
+        $modul->ringkasan      = $validated['ringkasan'] ?? $modul->ringkasan;
+        $modul->is_published   = $request->has('is_published') ? (bool) $request->is_published : true;
         $modul->save();
 
         return back()->with('success', 'Modul praktikum berhasil diperbarui.');

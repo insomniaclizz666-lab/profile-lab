@@ -13,10 +13,10 @@
     <div id="loginModal" class="fixed inset-0 z-50 bg-dark/70 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in border border-slate-200">
             <!-- Modal Header -->
-            <div class="bg-linear-to-r from-[#1E3A8A] to-[#1e40af] p-6 text-white flex items-center justify-between">
+            <div class="bg-gradient-to-r from-[#0065FF] to-[#0052CC] p-6 text-white flex items-center justify-between">
                 <div>
                     <h3 class="text-xl font-bold">Login Sistem Wargalab SI</h3>
-                    <p class="text-xs text-blue-100 mt-1">Pintu Masuk Terpadu Civitas Akademika UTM</p>
+                    <p class="text-xs text-[#DEEBFF] mt-1">Pintu Masuk Terpadu Civitas Akademika UTM</p>
                 </div>
                 <button onclick="closeLoginModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -32,9 +32,9 @@
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Pilih Peran Pengguna</label>
                     <div class="grid grid-cols-4 gap-1 p-1 bg-lightbg rounded-xl border border-slate-200 text-xs font-semibold">
                         <button type="button" onclick="setRole('Mahasiswa')" id="roleBtn-Mahasiswa" class="py-1.5 rounded-lg bg-primary text-white shadow-sm transition">Mhs</button>
-                        <button type="button" onclick="setRole('Dosen')" id="roleBtn-Dosen" class="py-1.5 rounded-lg text-slate-600 hover:text-[#1E3A8A] transition">Dosen</button>
-                        <button type="button" onclick="setRole('Laboran')" id="roleBtn-Laboran" class="py-1.5 rounded-lg text-slate-600 hover:text-[#1E3A8A] transition">Laboran</button>
-                        <button type="button" onclick="setRole('Admin')" id="roleBtn-Admin" class="py-1.5 rounded-lg text-slate-600 hover:text-[#1E3A8A] transition">Admin</button>
+                        <button type="button" onclick="setRole('Dosen')" id="roleBtn-Dosen" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Dosen</button>
+                        <button type="button" onclick="setRole('Laboran')" id="roleBtn-Laboran" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Laboran</button>
+                        <button type="button" onclick="setRole('Admin')" id="roleBtn-Admin" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Admin</button>
                     </div>
                 </div>
 
@@ -55,7 +55,7 @@
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label class="block text-xs font-semibold text-slate-700">Kata Sandi / PIN</label>
-                            <a href="javascript:void(0)" onclick="alert('Silakan hubungi admin laboratorium via helpdesk untuk reset kata sandi.')" class="text-[11px] text-[#D97706] hover:underline font-medium">Lupa Sandi?</a>
+                            <a href="javascript:void(0)" onclick="alert('Silakan hubungi admin laboratorium via helpdesk untuk reset kata sandi.')" class="text-[11px] text-[#0065FF] hover:underline font-medium">Lupa Sandi?</a>
                         </div>
                         <input 
                              type="password" 
@@ -67,13 +67,13 @@
 
                     <div class="flex items-center justify-between text-xs text-slate-600">
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" class="rounded text-[#1E3A8A] focus:ring-[#1E3A8A]">
+                            <input type="checkbox" class="rounded text-[#0065FF] focus:ring-[#0065FF]">
                             <span>Ingat sesi saya</span>
                         </label>
-                        <span id="roleIndicator" class="font-medium text-[#1E3A8A]">Login sebagai: Mahasiswa</span>
+                        <span id="roleIndicator" class="font-medium text-[#0065FF]">Login sebagai: Mahasiswa</span>
                     </div>
 
-                    <button type="submit" class="w-full py-3 bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold rounded-xl shadow-md shadow-amber-500/20 transition active:scale-95 text-sm">
+                    <button type="submit" class="w-full py-3 bg-[#0065FF] hover:bg-[#0052CC] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 transition active:scale-95 text-sm">
                         Masuk ke Dashboard
                     </button>
                 </form>
@@ -92,10 +92,10 @@
     <!-- MODAL: FORM PEMINJAMAN ALAT & RUANG LAB (ANTI-BENTROK JADWAL KELAS) -->
     <div id="pinjamModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
-            <div class="bg-[#1E3A8A] p-5 text-white flex items-center justify-between shrink-0">
+            <div class="bg-[#0065FF] p-5 text-white flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base sm:text-lg font-bold">Formulir Peminjaman Fasilitas & Ruang Lab</h3>
-                    <p class="text-xs text-blue-100 mt-0.5" id="pinjamToolName">Pilih Ruang / Fasilitas Laboratorium</p>
+                    <p class="text-xs text-[#DEEBFF] mt-0.5" id="pinjamToolName">Pilih Ruang / Fasilitas Laboratorium</p>
                 </div>
                 <button onclick="closePinjamModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +150,7 @@
                         <span class="font-bold flex items-center gap-1.5" id="availabilityTitle">
                             <span class="w-2 h-2 rounded-full bg-slate-400"></span> Status Ketersediaan: Menunggu Pilihan
                         </span>
-                        <button type="button" onclick="toggleJadwalDetail()" id="btnToggleJadwal" class="text-[11px] font-semibold text-[#1E3A8A] hover:underline hidden">
+                        <button type="button" onclick="toggleJadwalDetail()" id="btnToggleJadwal" class="text-[11px] font-semibold text-[#0065FF] hover:underline hidden">
                             Lihat Agenda Hari Ini ▾
                         </button>
                     </div>
@@ -192,7 +192,7 @@
 
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 shrink-0">
                     <button type="button" onclick="closePinjamModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
-                    <button type="submit" id="btnSubmitPeminjaman" class="px-5 py-2 rounded-xl bg-[#F59E0B] text-white font-bold hover:bg-[#D97706] shadow-md shadow-amber-500/20 transition flex items-center gap-2">
+                    <button type="submit" id="btnSubmitPeminjaman" class="px-5 py-2 rounded-xl bg-[#0065FF] text-white font-bold hover:bg-[#0052CC] shadow-md shadow-blue-500/20 transition flex items-center gap-2">
                         <span>Kirim Permohonan</span>
                     </button>
                 </div>
@@ -330,7 +330,7 @@
                     title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Mode Peminjaman Alat / Fasilitas Non-Ruang';
                     desc.textContent = 'Peminjaman alat atau hardware portabel dapat diajukan tanpa reservasi ruangan khusus. Silakan lanjutkan.';
                     btnSubmit.disabled = false;
-                    btnSubmit.className = 'px-5 py-2 rounded-xl bg-[#F59E0B] text-white font-bold hover:bg-[#D97706] shadow-md shadow-amber-500/20 transition cursor-pointer';
+                    btnSubmit.className = 'px-5 py-2 rounded-xl bg-[#0065FF] text-white font-bold hover:bg-[#0052CC] shadow-md shadow-blue-500/20 transition cursor-pointer';
                     btnSubmit.innerHTML = '<span>Kirim Permohonan</span>';
                     btnToggle.classList.add('hidden');
                     listDetail.classList.add('hidden');

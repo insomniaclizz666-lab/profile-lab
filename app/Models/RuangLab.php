@@ -14,5 +14,15 @@ class RuangLab extends Model
     {
         return $this->hasMany(MataKuliahPraktikum::class, 'ruang_lab_id');
     }
+
+    public function peminjamanLaboratorium()
+    {
+        return $this->hasMany(PeminjamanLaboratorium::class, 'ruang_lab_id');
+    }
+
+    public function blackoutDates()
+    {
+        return $this->hasMany(LabBlackoutDate::class, 'ruang_lab_id');
+    }
 }
 

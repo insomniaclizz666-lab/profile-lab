@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ModulPraktikumController;
+use App\Http\Controllers\PeminjamanLabController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 
 /*
@@ -30,11 +32,23 @@ Route::post('/komunitas/thread/{thread}/vote', [HomeController::class, 'voteThre
 Route::post('/peminjaman', [HomeController::class, 'storePeminjaman'])->name('peminjaman.store');
 Route::get('/api/cek-ketersediaan-lab', [HomeController::class, 'cekKetersediaanLab'])->name('peminjaman.cekKetersediaan');
 
+// API & Peminjaman Ruang Laboratorium Khusus (Anti-Bentrok & Kalender Ketersediaan Real-Time)
+Route::get('/api/lab/rooms', [PeminjamanLabController::class, 'getRooms'])->name('lab.rooms');
+Route::get('/api/lab/calendar-status', [PeminjamanLabController::class, 'getCalendarStatus'])->name('lab.calendarStatus');
+Route::get('/api/lab/day-slots', [PeminjamanLabController::class, 'getDaySlots'])->name('lab.daySlots');
+Route::post('/api/lab/check-conflict', [PeminjamanLabController::class, 'checkConflict'])->name('lab.checkConflict');
+Route::post('/peminjaman-lab', [PeminjamanLabController::class, 'storeBooking'])->name('lab.booking.store');
+
 // Registrasi Event / Workshop
 Route::post('/events/{event}/daftar', [HomeController::class, 'storeEventRegistration'])->name('events.register');
 
 // Halaman Detail Berita & Pengumuman
 Route::get('/berita/{slug}', [HomeController::class, 'detailBerita'])->name('berita.detail');
+
+// Halaman Modul Praktikum Dinamis & Secure View-Only Reader
+Route::get('/modul-praktikum', [ModulPraktikumController::class, 'index'])->name('modul.index');
+Route::get('/api/praktikum/{mataKuliah}/modul', [ModulPraktikumController::class, 'getModulByMataKuliah'])->name('modul.api.list');
+Route::get('/api/modul/{modul}/stream', [ModulPraktikumController::class, 'streamSecure'])->name('modul.stream');
 
 /*
 |--------------------------------------------------------------------------
@@ -65,9 +79,15 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
     // Modul Operasional Laboran (Akses: Laboran & Superadmin)
     Route::get('/peminjaman', [AdminDashboardController::class, 'peminjaman'])->name('peminjaman');
     Route::patch('/peminjaman/{peminjaman}/status', [AdminDashboardController::class, 'updateStatusPeminjaman'])->name('peminjaman.updateStatus');
+    Route::patch('/peminjaman-lab/{id}/status', [PeminjamanLabController::class, 'adminUpdateStatus'])->name('peminjamanLab.updateStatus');
+
+    Route::get('/peminjaman-lab', [AdminDashboardController::class, 'peminjamanLab'])->name('peminjamanLab');
+    Route::post('/peminjaman-lab/blackout', [AdminDashboardController::class, 'storeBlackout'])->name('peminjamanLab.storeBlackout');
+    Route::delete('/peminjaman-lab/blackout/{blackout}', [AdminDashboardController::class, 'destroyBlackout'])->name('peminjamanLab.destroyBlackout');
 
     Route::get('/modul', [AdminDashboardController::class, 'modul'])->name('modul');
     Route::post('/modul', [AdminDashboardController::class, 'storeModul'])->name('modul.store');
+    Route::post('/modul/banner', [AdminDashboardController::class, 'updateBannerModul'])->name('modul.banner.update');
     Route::patch('/modul/{modul}', [AdminDashboardController::class, 'updateModul'])->name('modul.update');
     Route::delete('/modul/{modul}', [AdminDashboardController::class, 'destroyModul'])->name('modul.destroy');
 

@@ -77,7 +77,8 @@ class HomeController extends Controller
     public function fasilitas(): View
     {
         $fasilitas = Fasilitas::where('is_active', true)->orderBy('urutan')->get();
-        return view('pages.fasilitas', compact('fasilitas'));
+        $ruangLabs = RuangLab::where('is_active', true)->orderBy('kode')->get();
+        return view('pages.fasilitas', compact('fasilitas', 'ruangLabs'));
     }
 
     /**

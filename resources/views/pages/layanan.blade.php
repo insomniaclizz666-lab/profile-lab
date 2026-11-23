@@ -3,43 +3,43 @@
 @section('content')
 <main class="w-full bg-white text-slate-800">
 
-    <!-- 1. HERO SECTION: LAYANAN LABORATORIUM (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section class="py-16 md:py-24 bg-gradient-to-b from-blue-50/50 via-white to-white border-b border-slate-100">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16 text-center">
+    <!-- 1. HERO SECTION: LAYANAN LABORATORIUM -->
+    <section class="py-10 md:py-14 bg-gradient-to-b from-blue-50/50 via-white to-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             
             <!-- Kicker / Tag -->
-            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-4">
+            <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#D97706] mb-3">
                 Layanan Laboratorium
             </span>
 
             <!-- Main Title (Layanan untuk Belajar, Meneliti, dan Berkarya) -->
-            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-5xl mx-auto">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight leading-snug uppercase max-w-4xl mx-auto">
                 Layanan untuk Belajar, Meneliti,<br class="hidden sm:inline" /> dan Berkarya
             </h1>
 
             <!-- Subtitle -->
-            <p class="text-slate-600 max-w-3xl mx-auto text-base sm:text-lg md:text-xl mt-6 leading-relaxed font-normal">
+            <p class="text-slate-600 max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-3 leading-relaxed font-normal">
                 Wargalab SI UTM melayani kebutuhan praktikum, riset, pelatihan, hingga konsultasi sistem informasi bagi mahasiswa, dosen, dan mitra.
             </p>
 
             <!-- 2 Call to Action Buttons: Lihat Semua Layanan & Hubungi Kami -->
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                <a href="#katalog-layanan" class="inline-flex items-center justify-center px-8 py-3 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-sm sm:text-base shadow-md shadow-amber-500/20 hover:shadow-lg transition-all duration-200 active:scale-95">
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <a href="#katalog-layanan" class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 active:scale-95">
                     Lihat Semua Layanan
                 </a>
-                <a href="#kontak-khusus" class="inline-flex items-center justify-center px-8 py-3 rounded-xl border-2 border-[#1E3A8A] text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white font-bold text-sm sm:text-base transition-all duration-200 active:scale-95 shadow-xs">
+                <a href="#kontak-khusus" class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl border border-[#1E3A8A] text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white font-bold text-xs sm:text-sm transition-all duration-200 active:scale-95 shadow-2xs">
                     Hubungi Kami
                 </a>
             </div>
 
             <!-- Feature / Highlights Bar (6 Jenis Layanan, Sasaran Pengguna, Pengajuan Online) -->
-            <div class="mt-14 max-w-5xl mx-auto bg-[#EEF5FF] border border-blue-100 rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center justify-center text-center">
+            <div class="mt-8 max-w-4xl mx-auto bg-[#EEF5FF] border border-blue-100 rounded-2xl p-4 sm:p-5 shadow-2xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center justify-center text-center">
                     
                     <!-- Highlight 1: 6 Jenis Layanan -->
-                    <div class="flex items-center justify-center gap-3 text-[#1E3A8A] font-bold text-sm sm:text-base">
-                        <span class="p-2.5 rounded-xl bg-blue-100/80 text-[#1E3A8A]">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center justify-center gap-2.5 text-[#1E3A8A] font-bold text-xs sm:text-sm">
+                        <span class="p-2 rounded-lg bg-blue-100/80 text-[#1E3A8A]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                             </svg>
                         </span>
@@ -47,19 +47,19 @@
                     </div>
 
                     <!-- Highlight 2: Untuk Mahasiswa, Dosen, dan Umum -->
-                    <div class="flex items-center justify-center gap-3 text-[#1E3A8A] font-bold text-sm sm:text-base border-t md:border-t-0 md:border-x border-blue-200/70 py-4 md:py-0 px-4">
-                        <span class="p-2.5 rounded-xl bg-blue-100/80 text-[#1E3A8A]">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center justify-center gap-2.5 text-[#1E3A8A] font-bold text-xs sm:text-sm border-t md:border-t-0 md:border-x border-blue-200/70 py-2 md:py-0 px-3">
+                        <span class="p-2 rounded-lg bg-blue-100/80 text-[#1E3A8A]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
                         </span>
-                        <span>Untuk Mahasiswa, Dosen, dan Umum</span>
+                        <span>Mahasiswa, Dosen, & Umum</span>
                     </div>
 
                     <!-- Highlight 3: Pengajuan Online -->
-                    <div class="flex items-center justify-center gap-3 text-[#1E3A8A] font-bold text-sm sm:text-base border-t md:border-t-0 border-blue-200/70 pt-4 md:pt-0">
-                        <span class="p-2.5 rounded-xl bg-blue-100/80 text-[#1E3A8A]">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center justify-center gap-2.5 text-[#1E3A8A] font-bold text-xs sm:text-sm border-t md:border-t-0 border-blue-200/70 pt-2 md:pt-0">
+                        <span class="p-2 rounded-lg bg-blue-100/80 text-[#1E3A8A]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </span>
@@ -73,9 +73,9 @@
     </section>
 
 
-    <!-- 2. SECTION KATALOG FASILITAS LABORATORIUM (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section id="katalog-layanan" class="py-16 sm:py-20 bg-[#F8FAFC] border-y border-slate-200/70">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
+    <!-- 2. SECTION KATALOG FASILITAS LABORATORIUM -->
+    <section id="katalog-layanan" class="py-10 sm:py-14 bg-[#F8FAFC] border-y border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Section Header -->
             <div class="text-center max-w-3xl mx-auto mb-8">
@@ -323,9 +323,9 @@
     </section>
 
 
-    <!-- 3. SECTION LAYANAN UNGGULAN: Praktikum Terpadu dengan Asisten Terseleksi (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section id="highlight-praktikum" class="py-16 sm:py-20 bg-white">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
+    <!-- 3. SECTION LAYANAN UNGGULAN -->
+    <section id="highlight-praktikum" class="py-10 sm:py-14 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
                 
                 <!-- Kolom Kiri: Layanan Unggulan -->
@@ -392,16 +392,15 @@
 
                     <!-- Tombol Aksi: Lihat Modul Praktikum -->
                     <div class="mt-8">
-                        <button 
-                            type="button" 
-                            onclick="bukaModulSopModal()" 
-                            class="inline-flex items-center gap-2 bg-[#1E3A8A] hover:bg-[#1e40af] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-900/20 hover:shadow-lg transition-all duration-200 active:scale-95"
+                        <a 
+                            href="{{ route('modul.index') }}" 
+                            class="inline-flex items-center gap-2 bg-[#1E3A8A] hover:bg-[#1e40af] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-900/20 hover:shadow-lg transition-all duration-200 active:scale-95 group"
                         >
                             <span>Lihat Modul Praktikum</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
-                        </button>
+                        </a>
                     </div>
 
                 </div>
@@ -447,9 +446,9 @@
     </section>
 
 
-    <!-- 4. SECTION ALUR: CARA MENGAJUKAN LAYANAN (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section class="py-16 sm:py-20 bg-[#F8FAFC] border-t border-slate-200/80">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
+    <!-- 4. SECTION ALUR: CARA MENGAJUKAN LAYANAN -->
+    <section class="py-10 sm:py-14 bg-[#F8FAFC] border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Section Header -->
             <div class="text-center max-w-2xl mx-auto mb-14">
@@ -519,20 +518,20 @@
     </section>
 
 
-    <!-- 5. SECTION FAQ: PERTANYAAN SEPUTAR LAYANAN (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section class="py-16 sm:py-20 bg-white border-t border-slate-200/80">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
+    <!-- 5. SECTION FAQ: PERTANYAAN SEPUTAR LAYANAN -->
+    <section class="py-10 sm:py-14 bg-white border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl mx-auto">
             
             <!-- Section Header -->
-            <div class="text-center max-w-2xl mx-auto mb-12">
+            <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706]">
                     Informasi Lengkap
                 </span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight mt-1">
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E3A8A] tracking-tight mt-1">
                     Pertanyaan Seputar Layanan
                 </h2>
-                <p class="text-slate-600 text-xs sm:text-sm md:text-base mt-2">
+                <p class="text-slate-600 text-xs sm:text-sm mt-1.5">
                     Hal-hal yang perlu Anda ketahui sebelum mengajukan layanan.
                 </p>
             </div>
@@ -615,10 +614,10 @@
     </section>
 
 
-    <!-- 6. SECTION BOTTOM BANNER: BUTUH LAYANAN KHUSUS? (Container max-w-screen-2xl px-8 md:px-16) -->
-    <section id="kontak-khusus" class="py-14 sm:py-20 bg-slate-50">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
-            <div class="relative rounded-3xl overflow-hidden bg-[#1E3A8A] text-white p-8 sm:p-14 text-center shadow-xl max-w-6xl mx-auto">
+    <!-- 6. SECTION BOTTOM BANNER: BUTUH LAYANAN KHUSUS? -->
+    <section id="kontak-khusus" class="py-10 sm:py-14 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative rounded-2xl overflow-hidden bg-[#1E3A8A] text-white p-6 sm:p-10 text-center shadow-lg max-w-5xl mx-auto">
                 
                 <!-- Background Geometric Accents -->
                 <div class="absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-blue-600/30 blur-2xl pointer-events-none"></div>

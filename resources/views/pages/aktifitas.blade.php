@@ -301,27 +301,27 @@
          1. HERO BANNER: AGENDA & AKTIVITAS LABORATORIUM
          Gaya Halaman Riset: Gradient lembut, Navy #1E3A8A, Aksen Amber #D97706, Box Soft Blue #EEF5FF
          ========================================== -->
-    <header class="py-16 md:py-24 bg-gradient-to-b from-blue-50/50 via-white to-white border-b border-slate-100">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16 text-center">
+    <header class="py-10 md:py-14 bg-gradient-to-b from-blue-50/50 via-white to-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             
             <!-- Kicker / Tagline -->
-            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-4">
+            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-3">
                 <i class="fa-solid fa-calendar-days text-[#D97706] mr-1.5"></i> Agenda & Aktivitas Laboratorium
             </span>
 
             <!-- Judul H1 -->
-            <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-5xl mx-auto">
+            <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-4xl mx-auto">
                 AGENDA & AKTIVITAS<br>LABORATORIUM SISTEM INFORMASI
             </h1>
 
             <!-- Subjudul -->
-            <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-slate-600 max-w-3xl mx-auto text-base sm:text-lg md:text-xl mt-6 leading-relaxed font-normal">
+            <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-slate-600 max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-3 leading-relaxed font-normal">
                 Tingkatkan keahlian teknis melalui rangkaian workshop praktis, praktikum terstruktur, dan sharing session eksklusif bersama asisten, dosen, serta praktisi industri.
             </p>
 
             <!-- Bilah Pencarian & Dropdown Filter (Box Biru Lembut #EEF5FF seperti Riset) -->
-            <div data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="400" class="mt-10 max-w-4xl mx-auto">
-                <div class="bg-[#EEF5FF] border border-blue-100 p-4 sm:p-5 rounded-3xl shadow-sm flex flex-col md:flex-row gap-3 items-center">
+            <div data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="400" class="mt-6 max-w-3xl mx-auto">
+                <div class="bg-[#EEF5FF] border border-blue-100 p-3 sm:p-4 rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-center">
                     
                     <!-- Search Input Real-Time -->
                     <div class="relative flex-1 w-full">
@@ -333,7 +333,7 @@
                             type="text" 
                             id="event-search" 
                             placeholder="Cari workshop, praktikum, atau mentor..." 
-                            class="w-full pl-10 pr-10 py-2.5 sm:py-3 bg-white text-slate-800 placeholder-slate-400 text-sm rounded-xl border border-blue-200/80 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-xs transition"
+                            class="w-full pl-10 pr-10 py-2 sm:py-2.5 bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm rounded-xl border border-blue-200/80 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs transition"
                             aria-label="Cari kegiatan laboratorium"
                         >
                         <!-- Clear Button (Muncul jika ada teks) -->
@@ -350,11 +350,11 @@
                     <!-- Dropdown Filter: Kategori & Status -->
                     <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
                         <!-- Filter Kategori -->
-                        <div class="relative w-full sm:w-44">
+                        <div class="relative w-full sm:w-40">
                             <label for="filter-category" class="sr-only">Filter Kategori</label>
                             <select 
                                 id="filter-category" 
-                                class="w-full py-2.5 sm:py-3 pl-3 pr-8 bg-white text-slate-800 text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-xs appearance-none cursor-pointer"
+                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-white text-slate-800 text-xs sm:text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs appearance-none cursor-pointer"
                             >
                                 <option value="all">Semua Kategori</option>
                                 <option value="Workshop">Workshop</option>
@@ -367,11 +367,11 @@
                         </div>
 
                         <!-- Filter Status -->
-                        <div class="relative w-full sm:w-44">
+                        <div class="relative w-full sm:w-40">
                             <label for="filter-status" class="sr-only">Filter Status</label>
                             <select 
                                 id="filter-status" 
-                                class="w-full py-2.5 sm:py-3 pl-3 pr-8 bg-white text-slate-800 text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-xs appearance-none cursor-pointer"
+                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-white text-slate-800 text-xs sm:text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs appearance-none cursor-pointer"
                             >
                                 <option value="all">Semua Status</option>
                                 <option value="Akan Datang">Akan Datang</option>
@@ -395,19 +395,19 @@
          2. HEADER SEKSI & TOGGLE TAMPILAN
          Penghitung kegiatan & Segmented Switcher (Kartu vs Kalender)
          ========================================== -->
-    <section class="max-w-screen-2xl mx-auto px-8 md:px-16 pt-12 pb-6">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
             <div>
                 <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706]">
                     Jadwal & Agenda
                 </span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight uppercase flex items-center gap-2.5 mt-1">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#1E3A8A] tracking-tight uppercase flex items-center gap-2.5 mt-1">
                     <span>Daftar Kegiatan</span>
                     <span id="event-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-100">
                         Menampilkan {{ count($events) }} kegiatan
                     </span>
                 </h2>
-                <p class="text-sm sm:text-base text-slate-600 mt-1">Eksplorasi jadwal kegiatan akademik, workshop, dan agenda laboratorium terkini.</p>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Eksplorasi jadwal kegiatan akademik, workshop, dan agenda laboratorium terkini.</p>
             </div>
 
             <!-- Segmented Control Switcher -->
@@ -441,7 +441,7 @@
          3. GRID EVENT CARD (Card View)
          Grid 1 (mobile), 2 (md), 3 (xl) kolom
          ========================================== -->
-    <section id="card-view-container" class="max-w-screen-2xl mx-auto px-8 md:px-16 pb-16">
+    <section id="card-view-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
             
             @foreach($events as $event)
@@ -657,8 +657,8 @@
          4. CALENDAR VIEW
          Kalender bulanan interaktif JS Murni (Single source of truth)
          ========================================== -->
-    <section id="calendar-view-container" class="hidden max-w-screen-2xl mx-auto px-8 md:px-16 pb-16">
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-8">
+    <section id="calendar-view-container" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
             
             <!-- Calendar Navigation Header -->
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
@@ -759,9 +759,9 @@
          5. TABEL ARSIP & DOKUMENTASI KEGIATAN
          Latar #F8FAFC bergaya Halaman Riset
          ========================================== -->
-    <section class="py-16 md:py-20 bg-[#F8FAFC] border-t border-slate-200/80">
-        <div class="max-w-screen-2xl mx-auto px-8 md:px-16">
-            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+    <section class="py-10 md:py-14 bg-[#F8FAFC] border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
                 
                 <div class="mb-6">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
