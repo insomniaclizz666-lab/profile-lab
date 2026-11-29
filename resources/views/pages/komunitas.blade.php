@@ -366,7 +366,7 @@ services:
          1. HEADER BANNER KOMUNITAS
          Latar gradient soft blue ke white senada dengan Halaman Riset
          ========================================== -->
-    <header class="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-white py-10 md:py-14 border-b border-slate-100">
+    <header class="relative overflow-hidden bg-[#EAE2B7] py-10 md:py-14 border-b border-slate-100">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl mx-auto text-center space-y-4">
                 

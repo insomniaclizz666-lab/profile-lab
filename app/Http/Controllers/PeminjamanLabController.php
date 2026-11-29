@@ -12,6 +12,7 @@ use App\Models\RuangLab;
 use App\Models\PeminjamanLaboratorium;
 use App\Models\LabBlackoutDate;
 use App\Models\MataKuliahPraktikum;
+use App\Models\JadwalRutinLab;
 
 class PeminjamanLabController extends Controller
 {
@@ -107,6 +108,14 @@ class PeminjamanLabController extends Controller
             ->get()
             ->groupBy('hari');
 
+        // 2b. Ambil jadwal kelas/jam rutin mingguan dari tabel jadwal_rutin_lab
+        $jadwalRutins = JadwalRutinLab::where('is_active', true)
+            ->where(function ($q) use ($ruangLabId) {
+                $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $ruangLabId);
+            })
+            ->get()
+            ->groupBy('hari');
+
         // 3. Ambil data peminjaman di bulan ini
         $bookings = PeminjamanLaboratorium::where('ruang_lab_id', $ruangLabId)
             ->whereBetween('tanggal_peminjaman', [$startDate->toDateString(), $endDate->toDateString()])
@@ -163,9 +172,10 @@ class PeminjamanLabController extends Controller
 
             // Hitung okupansi sesi pada hari ini
             $hariPraktikum = $praktikums->get($hari, collect());
+            $hariRutins    = $jadwalRutins->get($hari, collect());
             $hariBookings  = $bookings->get($dateStr, collect());
 
-            $totalAgendas = $hariPraktikum->count() + $hariBookings->count();
+            $totalAgendas = $hariPraktikum->count() + $hariRutins->count() + $hariBookings->count();
 
             // Evaluasi status 5 sesi standar
             $terisiCount = 0;
@@ -182,6 +192,18 @@ class PeminjamanLabController extends Controller
                     if ($sesi['start'] < $mkEnd && $sesi['end'] > $mkStart) {
                         $bentrok = true;
                         break;
+                    }
+                }
+
+                // Cek irisan jadwal rutin mingguan
+                if (!$bentrok) {
+                    foreach ($hariRutins as $jr) {
+                        $jrStart = substr($jr->jam_mulai, 0, 8);
+                        $jrEnd   = substr($jr->jam_selesai, 0, 8);
+                        if ($sesi['start'] < $jrEnd && $sesi['end'] > $jrStart) {
+                            $bentrok = true;
+                            break;
+                        }
                     }
                 }
 
@@ -313,6 +335,15 @@ class PeminjamanLabController extends Controller
             ->where('status', 'aktif')
             ->get();
 
+        // 2b. Jadwal Kelas/Jam Rutin Hari Ini
+        $jadwalRutins = JadwalRutinLab::where('is_active', true)
+            ->where('hari', $hari)
+            ->where(function ($q) use ($ruangLabId) {
+                $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $ruangLabId);
+            })
+            ->orderBy('jam_mulai')
+            ->get();
+
         // 3. Peminjaman Hari Ini
         $bookings = PeminjamanLaboratorium::where('ruang_lab_id', $ruangLabId)
             ->where('tanggal_peminjaman', $tanggal->toDateString())
@@ -342,6 +373,19 @@ class PeminjamanLabController extends Controller
                 'jam'        => "{$mkStart} - {$mkEnd} WIB",
                 'status'     => 'Jadwal Rutin',
                 'badge'      => 'bg-blue-100 text-[#1E3A8A] border-blue-200',
+            ];
+        }
+
+        foreach ($jadwalRutins as $jr) {
+            $jrStart = substr($jr->jam_mulai, 0, 5);
+            $jrEnd   = substr($jr->jam_selesai, 0, 5);
+            $agendas[] = [
+                'tipe'       => 'Jadwal Kelas Rutin',
+                'judul'      => $jr->nama_jadwal,
+                'peminjam'   => $jr->penanggung_jawab ?: 'Jadwal Rutin Lab',
+                'jam'        => "{$jrStart} - {$jrEnd} WIB",
+                'status'     => 'Berulang Mingguan',
+                'badge'      => 'bg-indigo-100 text-indigo-800 border-indigo-200',
             ];
         }
 
@@ -379,6 +423,20 @@ class PeminjamanLabController extends Controller
                         $isAvailable = false;
                         $clashWith   = "Praktikum: {$mk->nama}";
                         break;
+                    }
+                }
+
+                // Cek jadwal kelas rutin mingguan
+                if ($isAvailable) {
+                    foreach ($jadwalRutins as $jr) {
+                        $jrStart = substr($jr->jam_mulai, 0, 8);
+                        $jrEnd   = substr($jr->jam_selesai, 0, 8);
+                        if ($sesi['start'] < $jrEnd && $sesi['end'] > $jrStart) {
+                            $isAvailable = false;
+                            $jrJam = substr($jrStart, 0, 5) . ' - ' . substr($jrEnd, 0, 5);
+                            $clashWith   = "Jadwal Kelas: {$jr->nama_jadwal} ({$jrJam} WIB)";
+                            break;
+                        }
                     }
                 }
 
@@ -493,6 +551,24 @@ class PeminjamanLabController extends Controller
             ]);
         }
 
+        // 2b. Cek Overlap dengan Jadwal Kelas/Jam Rutin Mingguan
+        $rutinBentrok = JadwalRutinLab::where('is_active', true)
+            ->where(function ($q) use ($ruangLabId) {
+                $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $ruangLabId);
+            })
+            ->where('hari', $hari)
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->first();
+
+        if ($rutinBentrok) {
+            $jamStr = substr($rutinBentrok->jam_mulai, 0, 5) . ' - ' . substr($rutinBentrok->jam_selesai, 0, 5) . ' WIB';
+            return response()->json([
+                'available' => false,
+                'message'   => "Bentrok dengan Jadwal Kelas Rutin: {$rutinBentrok->nama_jadwal} (Setiap {$hari}, {$jamStr}).",
+            ]);
+        }
+
         // 3. Cek Overlap dengan Peminjaman Lain yang Aktif
         $bookingBentrok = PeminjamanLaboratorium::where('ruang_lab_id', $ruangLabId)
             ->where('tanggal_peminjaman', $tanggal->toDateString())
@@ -570,6 +646,22 @@ class PeminjamanLabController extends Controller
 
                 if ($bentrokKuliah) {
                     throw new \Exception("Jadwal bentrok dengan perkuliahan: {$bentrokKuliah->nama} (Kelas {$bentrokKuliah->kelas}).");
+                }
+
+                // 1b. Cek Bentrok Jadwal Kelas/Jam Rutin Mingguan
+                $bentrokRutin = JadwalRutinLab::where('is_active', true)
+                    ->where(function ($q) use ($validated) {
+                        $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $validated['ruang_lab_id']);
+                    })
+                    ->where('hari', $hari)
+                    ->where('jam_mulai', '<', $jamSelesai)
+                    ->where('jam_selesai', '>', $jamMulai)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($bentrokRutin) {
+                    $jamStr = substr($bentrokRutin->jam_mulai, 0, 5) . ' - ' . substr($bentrokRutin->jam_selesai, 0, 5);
+                    throw new \Exception("Jadwal bentrok dengan jadwal kelas rutin: {$bentrokRutin->nama_jadwal} (Setiap {$hari}, {$jamStr} WIB).");
                 }
 
                 // 2. Cek Bentrok Peminjaman Lain

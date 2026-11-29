@@ -12,12 +12,16 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#0065FF',        // Royal Blue (#0065FF) - Trello/Atlassian style
-                        primaryLight: '#DEEBFF',   // Biru muda lembut
-                        accent: '#F59E0B',         // Golden Amber (#F59E0B) - Selaras Logo SI UTM
-                        accentHover: '#D97706',    // Deep Amber (#D97706)
-                        dark: '#172B4D',           // Dark Navy (#172B4D)
-                        lightbg: '#F4F5F7',        // Soft Gray / Light Neutral (#F4F5F7)
+                        primary: '#172B4D',        // Dark Navy (60% Dominan)
+                        primaryDark: '#0F1E38',    // Deep Navy
+                        cream: '#F4E6C1',          // Krem / Champagne (30% Sekunder)
+                        creamLight: '#FAF6EB',     // Soft Cream Canvas
+                        accent: '#F28C28',         // Oranye Cerah (10% Aksen)
+                        accentHover: '#dc7a19',    // Deep Orange
+                        sage: '#7BA68D',           // Hijau Sage
+                        olive: '#2E3D1F',          // Hijau Zaitun Gelap
+                        dark: '#172B4D',
+                        lightbg: '#FAF6EB',
                     },
                     fontFamily: {
                         sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
@@ -32,19 +36,19 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #F4F5F7;
+            background: #FAF6EB;
         }
         ::-webkit-scrollbar-thumb {
-            background: #DFE1E6;
+            background: #7BA68D;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #0065FF;
+            background: #172B4D;
         }
     </style>
     @stack('styles')
 </head>
-<body class="font-sans text-[#172B4D] leading-[1.6] bg-white antialiased selection:bg-[#DEEBFF] selection:text-[#0052CC]">
+<body class="font-sans text-[#2E3D1F] leading-[1.6] bg-[#FAF6EB] antialiased selection:bg-[#F4E6C1] selection:text-[#172B4D]">
     @include('components.navbar')
 
     @yield('content')

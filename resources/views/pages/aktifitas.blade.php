@@ -295,52 +295,51 @@
     ];
 @endphp
 
-<main class="w-full text-slate-800 bg-white min-h-screen">
+<main class="w-full text-[#2E3D1F] bg-[#FAF6EB] min-h-screen">
 
     <!-- ==========================================
          1. HERO BANNER: AGENDA & AKTIVITAS LABORATORIUM
-         Gaya Halaman Riset: Gradient lembut, Navy #1E3A8A, Aksen Amber #D97706, Box Soft Blue #EEF5FF
          ========================================== -->
-    <header class="py-10 md:py-14 bg-gradient-to-b from-blue-50/50 via-white to-white border-b border-slate-100">
+    <header class="py-10 md:py-14 bg-[#172B4D] border-b border-[#7BA68D]/30 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             
             <!-- Kicker / Tagline -->
-            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706] mb-3">
-                <i class="fa-solid fa-calendar-days text-[#D97706] mr-1.5"></i> Agenda & Aktivitas Laboratorium
+            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#F28C28] mb-3">
+                <i class="fa-solid fa-calendar-days text-[#F28C28] mr-1.5"></i> Agenda & Aktivitas Laboratorium
             </span>
 
             <!-- Judul H1 -->
-            <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#1E3A8A] tracking-tight leading-tight uppercase max-w-4xl mx-auto">
-                AGENDA & AKTIVITAS<br>LABORATORIUM SISTEM INFORMASI
+            <h1 data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="200" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight uppercase max-w-4xl mx-auto">
+                AGENDA & AKTIVITAS<br><span class="text-[#F4E6C1]">LABORATORIUM SISTEM INFORMASI</span>
             </h1>
 
             <!-- Subjudul -->
-            <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-slate-600 max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-3 leading-relaxed font-normal">
+            <p data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="300" class="text-[#F4E6C1]/90 max-w-2xl mx-auto text-xs sm:text-sm md:text-base mt-3 leading-relaxed font-normal">
                 Tingkatkan keahlian teknis melalui rangkaian workshop praktis, praktikum terstruktur, dan sharing session eksklusif bersama asisten, dosen, serta praktisi industri.
             </p>
 
-            <!-- Bilah Pencarian & Dropdown Filter (Box Biru Lembut #EEF5FF seperti Riset) -->
+            <!-- Bilah Pencarian & Dropdown Filter -->
             <div data-scrollcraft="fade-up" data-sc="fade-up" data-sc-delay="400" class="mt-6 max-w-3xl mx-auto">
-                <div class="bg-[#EEF5FF] border border-blue-100 p-3 sm:p-4 rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-center">
+                <div class="bg-[#0F1E38] border border-[#7BA68D]/35 p-3 sm:p-4 rounded-2xl shadow-xs flex flex-col md:flex-row gap-3 items-center">
                     
                     <!-- Search Input Real-Time -->
                     <div class="relative flex-1 w-full">
                         <label for="event-search" class="sr-only">Cari workshop, praktikum, atau mentor</label>
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7BA68D]">
                             <i class="fa-solid fa-magnifying-glass text-sm"></i>
                         </span>
                         <input 
                             type="text" 
                             id="event-search" 
                             placeholder="Cari workshop, praktikum, atau mentor..." 
-                            class="w-full pl-10 pr-10 py-2 sm:py-2.5 bg-white text-slate-800 placeholder-slate-400 text-xs sm:text-sm rounded-xl border border-blue-200/80 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs transition"
+                            class="w-full pl-10 pr-10 py-2 sm:py-2.5 bg-[#FFFDF7] text-[#2E3D1F] placeholder-[#2E3D1F]/45 text-xs sm:text-sm rounded-xl border border-[#7BA68D]/50 focus:outline-none focus:ring-2 focus:ring-[#F28C28] focus:border-[#F28C28] shadow-2xs transition"
                             aria-label="Cari kegiatan laboratorium"
                         >
                         <!-- Clear Button (Muncul jika ada teks) -->
                         <button 
                             type="button" 
                             id="search-clear-btn" 
-                            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#2E3D1F]/50 hover:text-[#172B4D] focus:outline-none"
                             aria-label="Bersihkan pencarian"
                         >
                             <i class="fa-solid fa-circle-xmark text-sm"></i>
@@ -354,14 +353,14 @@
                             <label for="filter-category" class="sr-only">Filter Kategori</label>
                             <select 
                                 id="filter-category" 
-                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-white text-slate-800 text-xs sm:text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs appearance-none cursor-pointer"
+                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-[#FFFDF7] text-[#2E3D1F] text-xs sm:text-sm rounded-xl border border-[#7BA68D]/50 font-medium focus:outline-none focus:ring-2 focus:ring-[#F28C28] focus:border-[#F28C28] shadow-2xs appearance-none cursor-pointer"
                             >
                                 <option value="all">Semua Kategori</option>
                                 <option value="Workshop">Workshop</option>
                                 <option value="Praktikum">Praktikum</option>
                                 <option value="Sharing Session">Sharing Session</option>
                             </select>
-                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500">
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#172B4D]">
                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                             </span>
                         </div>
@@ -371,14 +370,14 @@
                             <label for="filter-status" class="sr-only">Filter Status</label>
                             <select 
                                 id="filter-status" 
-                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-white text-slate-800 text-xs sm:text-sm rounded-xl border border-blue-200/80 font-medium focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] shadow-2xs appearance-none cursor-pointer"
+                                class="w-full py-2 sm:py-2.5 pl-3 pr-8 bg-[#FFFDF7] text-[#2E3D1F] text-xs sm:text-sm rounded-xl border border-[#7BA68D]/50 font-medium focus:outline-none focus:ring-2 focus:ring-[#F28C28] focus:border-[#F28C28] shadow-2xs appearance-none cursor-pointer"
                             >
                                 <option value="all">Semua Status</option>
                                 <option value="Akan Datang">Akan Datang</option>
                                 <option value="Berlangsung">Berlangsung</option>
                                 <option value="Selesai">Selesai</option>
                             </select>
-                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500">
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#172B4D]">
                                 <i class="fa-solid fa-chevron-down text-xs"></i>
                             </span>
                         </div>
@@ -396,27 +395,27 @@
          Penghitung kegiatan & Segmented Switcher (Kartu vs Kalender)
          ========================================== -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#7BA68D]/35 pb-4">
             <div>
-                <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#D97706]">
-                    Jadwal & Agenda
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#172B4D] text-[#F4E6C1] text-[11px] font-bold uppercase tracking-[0.18em]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#F28C28]"></span> Jadwal & Agenda
                 </span>
-                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#1E3A8A] tracking-tight uppercase flex items-center gap-2.5 mt-1">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#172B4D] tracking-tight uppercase flex items-center gap-2.5 mt-2">
                     <span>Daftar Kegiatan</span>
-                    <span id="event-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-100">
+                    <span id="event-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-[#F4E6C1] text-[#172B4D] border border-[#7BA68D]/40">
                         Menampilkan {{ count($events) }} kegiatan
                     </span>
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">Eksplorasi jadwal kegiatan akademik, workshop, dan agenda laboratorium terkini.</p>
+                <p class="text-xs sm:text-sm text-[#2E3D1F]/80 mt-1">Eksplorasi jadwal kegiatan akademik, workshop, dan agenda laboratorium terkini.</p>
             </div>
 
             <!-- Segmented Control Switcher -->
-            <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/90 shadow-inner" role="group" aria-label="Opsi tampilan daftar kegiatan">
+            <div class="inline-flex p-1 bg-[#F4E6C1]/70 rounded-xl border border-[#7BA68D]/40 shadow-inner" role="group" aria-label="Opsi tampilan daftar kegiatan">
                 <button 
                     type="button" 
                     id="view-btn-card" 
                     onclick="toggleEventView('card')" 
-                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-[#1E3A8A] text-white shadow-sm"
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-[#172B4D] text-white shadow-sm"
                     aria-pressed="true"
                 >
                     <i class="fa-solid fa-table-cells-large"></i>
@@ -426,7 +425,7 @@
                     type="button" 
                     id="view-btn-calendar" 
                     onclick="toggleEventView('calendar')" 
-                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-[#1E3A8A] hover:bg-white"
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-[#2E3D1F] hover:text-[#172B4D] hover:bg-[#FFFDF7]"
                     aria-pressed="false"
                 >
                     <i class="fa-solid fa-calendar-days"></i>
@@ -456,30 +455,30 @@
                         $quotaColor = 'bg-rose-500';
                         $quotaTextColor = 'text-rose-600';
                     } elseif ($pct >= 70) {
-                        $quotaColor = 'bg-[#F59E0B]';
-                        $quotaTextColor = 'text-[#D97706]';
+                        $quotaColor = 'bg-[#F28C28]';
+                        $quotaTextColor = 'text-[#172B4D]';
                     } else {
-                        $quotaColor = 'bg-[#1E3A8A]';
-                        $quotaTextColor = 'text-[#1E3A8A]';
+                        $quotaColor = 'bg-[#172B4D]';
+                        $quotaTextColor = 'text-[#172B4D]';
                     }
 
-                    // Kategori badge style (Navy, Sky, Amber)
+                    // Kategori badge style
                     $categoryStyles = [
-                        'Workshop' => 'bg-[#1E3A8A] text-white',
-                        'Praktikum' => 'bg-[#0284C7] text-white',
-                        'Sharing Session' => 'bg-[#D97706] text-white',
+                        'Workshop' => 'bg-[#172B4D] text-white',
+                        'Praktikum' => 'bg-[#0F1E38] text-[#F4E6C1] border border-[#7BA68D]/40',
+                        'Sharing Session' => 'bg-[#F28C28] text-white',
                     ];
                     $eventCategory = $event['category'] ?? 'Workshop';
-                    $catClass = $categoryStyles[$eventCategory] ?? 'bg-[#1E3A8A] text-white';
+                    $catClass = $categoryStyles[$eventCategory] ?? 'bg-[#172B4D] text-white';
 
                     // Status badge style
                     $statusStyles = [
-                        'Akan Datang' => 'bg-blue-50 text-[#1E3A8A] border-blue-200',
-                        'Berlangsung' => 'bg-amber-50 text-[#D97706] border-amber-200',
-                        'Selesai'     => 'bg-slate-100 text-slate-600 border-slate-200',
+                        'Akan Datang' => 'bg-[#F4E6C1] text-[#172B4D] border-[#7BA68D]/50',
+                        'Berlangsung' => 'bg-[#F28C28]/15 text-[#172B4D] border-[#F28C28]/40',
+                        'Selesai'     => 'bg-[#7BA68D]/20 text-[#2E3D1F] border-[#7BA68D]/40',
                     ];
                     $eventStatus = $event['status'] ?? 'Akan Datang';
-                    $statusClass = $statusStyles[$eventStatus] ?? 'bg-slate-100 text-slate-600 border-slate-200';
+                    $statusClass = $statusStyles[$eventStatus] ?? 'bg-[#F4E6C1]/60 text-[#2E3D1F] border-[#7BA68D]/40';
 
                     $registrationStatus = $event['registration_status'] ?? 'Open';
                     $isClosed = ($registrationStatus === 'Closed' || $filled >= $total);
@@ -487,11 +486,11 @@
                     $thumbnailUrl = $event['thumbnail'] ?? 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80';
                     $mentorName = $event['mentor']['name'] ?? 'Mentor Lab';
                     $mentorRole = $event['mentor']['role'] ?? 'Asisten Lab';
-                    $mentorAvatar = $event['mentor']['avatar'] ?? 'https://ui-avatars.com/api/?name=' . urlencode($mentorName) . '&background=1E3A8A&color=fff';
+                    $mentorAvatar = $event['mentor']['avatar'] ?? 'https://ui-avatars.com/api/?name=' . urlencode($mentorName) . '&background=172B4D&color=F4E6C1';
                 @endphp
 
                 <article 
-                    class="event-card group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden"
+                    class="event-card group bg-[#FFFDF7] rounded-2xl border border-[#7BA68D]/40 hover:border-[#172B4D]/50 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden"
                     data-id="{{ $event['id'] ?? $loop->iteration }}"
                     data-title="{{ strtolower($event['title'] ?? '') }}"
                     data-category="{{ $eventCategory }}"
@@ -503,7 +502,7 @@
                     data-sc-delay="{{ $staggerDelay }}"
                 >
                     <!-- Thumbnail Media -->
-                    <div class="relative aspect-video w-full overflow-hidden bg-slate-100">
+                    <div class="relative aspect-video w-full overflow-hidden bg-[#172B4D]">
                         <img 
                             src="{{ $thumbnailUrl }}" 
                             alt="{{ $event['title'] ?? 'Thumbnail Event' }}" 
@@ -511,7 +510,7 @@
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80';"
                         >
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0F1E38]/70 via-transparent to-transparent opacity-70"></div>
                         
                         <!-- Badge Kategori (Kiri Atas) -->
                         <span class="absolute top-3 left-3 px-3 py-1 rounded-lg text-xs font-bold tracking-wide shadow-md {{ $catClass }}">
@@ -519,12 +518,12 @@
                         </span>
 
                         <!-- Badge Registrasi (Kanan Atas) -->
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-md {{ $registrationStatus === 'Open' ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white' }}">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-md {{ $registrationStatus === 'Open' ? 'bg-[#7BA68D] text-white' : 'bg-rose-600 text-white' }}">
                             {{ $registrationStatus }}
                         </span>
 
                         <!-- Badge Status Pelaksanaan (Kiri Bawah Thumbnail) -->
-                        <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-md text-[11px] font-bold border backdrop-blur-md bg-white/95 {{ $statusClass }}">
+                        <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-md text-[11px] font-bold border backdrop-blur-md {{ $statusClass }}">
                             {{ $eventStatus }}
                         </span>
                     </div>
@@ -534,61 +533,61 @@
                         
                         <div class="space-y-3">
                             <!-- Meta Info Baris (Tanggal, Waktu, Lokasi) -->
-                            <div class="flex flex-wrap items-center gap-y-1.5 gap-x-3 text-xs text-slate-500 font-medium">
+                            <div class="flex flex-wrap items-center gap-y-1.5 gap-x-3 text-xs text-[#2E3D1F]/75 font-medium">
                                 <span class="flex items-center gap-1.5">
-                                    <i class="fa-regular fa-calendar text-[#D97706]"></i>
+                                    <i class="fa-regular fa-calendar text-[#F28C28]"></i>
                                     <span>{{ $event['date_formatted'] ?? ($event['date'] ?? '-') }}</span>
                                 </span>
-                                <span class="text-slate-300">•</span>
+                                <span class="text-[#7BA68D]">•</span>
                                 <span class="flex items-center gap-1.5">
-                                    <i class="fa-regular fa-clock text-[#D97706]"></i>
+                                    <i class="fa-regular fa-clock text-[#F28C28]"></i>
                                     <span>{{ $event['time'] ?? '-' }}</span>
                                 </span>
                             </div>
 
-                            <div class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
-                                <i class="fa-solid fa-location-dot text-[#1E3A8A] shrink-0"></i>
+                            <div class="text-xs text-[#2E3D1F]/75 font-medium flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-[#172B4D] shrink-0"></i>
                                 <span class="truncate">{{ $event['location'] ?? 'Laboratorium SI' }}</span>
                             </div>
 
                             <!-- Judul Event -->
-                            <h3 class="text-lg font-bold text-[#1E3A8A] leading-snug line-clamp-2 group-hover:text-blue-900 transition-colors">
+                            <h3 class="text-lg font-bold text-[#172B4D] leading-snug line-clamp-2 group-hover:text-[#F28C28] transition-colors">
                                 {{ $event['title'] ?? 'Agenda Laboratorium' }}
                             </h3>
 
                             <!-- Deskripsi Singkat -->
-                            <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                            <p class="text-sm text-[#2E3D1F]/80 line-clamp-3 leading-relaxed">
                                 {{ $event['description'] ?? '' }}
                             </p>
                         </div>
 
                         <!-- Blok Mentor & Kuota -->
-                        <div class="space-y-4 pt-3 border-t border-slate-100">
+                        <div class="space-y-4 pt-3 border-t border-[#7BA68D]/25">
                             
                             <!-- Blok Mentor -->
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full overflow-hidden border border-white shadow-xs shrink-0 ring-2 ring-blue-50">
+                                <div class="w-10 h-10 rounded-full overflow-hidden border border-white shadow-xs shrink-0 ring-2 ring-[#F4E6C1]">
                                     <img 
                                         src="{{ $mentorAvatar }}" 
                                         alt="{{ $mentorName }}" 
                                         class="w-full h-full object-cover"
-                                        onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($mentorName) }}&background=1E3A8A&color=fff';"
+                                        onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($mentorName) }}&background=172B4D&color=F4E6C1';"
                                     >
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-bold text-slate-800 truncate">{{ $mentorName }}</p>
-                                    <p class="text-[11px] text-slate-500 truncate">{{ $mentorRole }}</p>
+                                    <p class="text-xs font-bold text-[#172B4D] truncate">{{ $mentorName }}</p>
+                                    <p class="text-[11px] text-[#2E3D1F]/70 truncate">{{ $mentorRole }}</p>
                                 </div>
                             </div>
 
                             <!-- Progress Bar Kuota Peserta -->
                             <div>
                                 <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                                    <span class="text-slate-600">{{ $filled }}/{{ $total }} Kuota Terisi</span>
+                                    <span class="text-[#2E3D1F]/80">{{ $filled }}/{{ $total }} Kuota Terisi</span>
                                     <span class="{{ $quotaTextColor }}">{{ $pct }}%</span>
                                 </div>
                                 <div 
-                                    class="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200/60"
+                                    class="w-full bg-[#F4E6C1]/60 rounded-full h-2 overflow-hidden border border-[#7BA68D]/30"
                                     role="progressbar" 
                                     aria-valuenow="{{ $pct }}" 
                                     aria-valuemin="0" 
@@ -599,13 +598,13 @@
                                 </div>
                             </div>
 
-                            <!-- Tombol Aksi Registrasi (Warna Amber #F59E0B / #D97706 seperti Riset) -->
+                            <!-- Tombol Aksi Registrasi -->
                             <div>
                                 @if($isClosed)
                                     <button 
                                         type="button" 
                                         disabled 
-                                        class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed flex items-center justify-center gap-2"
+                                        class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#F4E6C1]/60 text-[#2E3D1F]/50 border border-[#7BA68D]/30 cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         <i class="fa-solid fa-ban"></i>
                                         <span>{{ $filled >= $total ? 'Kuota Penuh' : 'Pendaftaran Ditutup' }}</span>
@@ -614,7 +613,7 @@
                                     <button 
                                         type="button" 
                                         onclick="openRegistrationModal({{ json_encode($event) }}, this)"
-                                        class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#F59E0B] hover:bg-[#D97706] text-white shadow-md shadow-amber-500/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:ring-offset-2 active:scale-[0.98]"
+                                        class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#F28C28] hover:bg-[#dc7a19] text-white shadow-md shadow-[#F28C28]/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#172B4D] focus:ring-offset-2 active:scale-[0.98]"
                                         aria-label="Daftar kegiatan {{ $event['title'] }}"
                                     >
                                         <i class="fa-solid fa-ticket"></i>
@@ -632,21 +631,21 @@
         </div>
 
         <!-- Empty State (Tampil bila filter tidak menemukan hasil) -->
-        <div id="events-empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300 mt-6 shadow-sm">
-            <div class="w-16 h-16 mx-auto bg-blue-50 rounded-2xl flex items-center justify-center text-[#1E3A8A] mb-4 text-2xl">
+        <div id="events-empty-state" class="hidden text-center py-16 px-4 bg-[#FFFDF7] rounded-3xl border border-dashed border-[#7BA68D]/60 mt-6 shadow-sm">
+            <div class="w-16 h-16 mx-auto bg-[#F4E6C1] rounded-2xl flex items-center justify-center text-[#172B4D] mb-4 text-2xl">
                 <i class="fa-solid fa-calendar-xmark"></i>
             </div>
-            <h3 class="text-lg font-bold text-[#1E3A8A]">Tidak ada kegiatan yang cocok</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-6">
+            <h3 class="text-lg font-bold text-[#172B4D]">Tidak ada kegiatan yang cocok</h3>
+            <p class="text-sm text-[#2E3D1F]/70 max-w-md mx-auto mt-1 mb-6">
                 Tidak ditemukan agenda laboratorium dengan kata kunci atau filter terpilih. Silakan ubah filter atau lakukan pencarian lain.
             </p>
             <button 
                 type="button" 
                 id="btn-reset-filters" 
                 onclick="resetEventFilters()"
-                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-950/20 transition-all active:scale-95"
+                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#172B4D] hover:bg-[#0F1E38] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-[#172B4D]/20 transition-all active:scale-95"
             >
-                <i class="fa-solid fa-arrow-rotate-left"></i>
+                <i class="fa-solid fa-arrow-rotate-left text-[#F28C28]"></i>
                 <span>Reset Filter</span>
             </button>
         </div>

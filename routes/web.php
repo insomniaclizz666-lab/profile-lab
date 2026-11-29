@@ -19,9 +19,7 @@ Route::get('/inventaris', [HomeController::class, 'fasilitas']);
 Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
 Route::get('/riset', [HomeController::class, 'riset'])->name('riset');
 Route::get('/laboratorium', [HomeController::class, 'laboratorium'])->name('laboratorium');
-Route::get('/akademik', [HomeController::class, 'aktifitas'])->name('akademik');
 Route::get('/aktifitas', [HomeController::class, 'aktifitas'])->name('aktifitas');
-Route::get('/aktivitas', [HomeController::class, 'aktifitas']);
 Route::get('/komunitas', [HomeController::class, 'komunitas'])->name('komunitas');
 
 // Forum Komunitas: Post Thread & Vote
@@ -84,6 +82,14 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
     Route::get('/peminjaman-lab', [AdminDashboardController::class, 'peminjamanLab'])->name('peminjamanLab');
     Route::post('/peminjaman-lab/blackout', [AdminDashboardController::class, 'storeBlackout'])->name('peminjamanLab.storeBlackout');
     Route::delete('/peminjaman-lab/blackout/{blackout}', [AdminDashboardController::class, 'destroyBlackout'])->name('peminjamanLab.destroyBlackout');
+
+    // Jadwal Kelas & Jam Rutin Mingguan Laboratorium
+    Route::get('/jadwal-rutin', [AdminDashboardController::class, 'jadwalRutin'])->name('jadwalRutin');
+    Route::post('/jadwal-rutin', [AdminDashboardController::class, 'storeJadwalRutin'])->name('jadwalRutin.store');
+    Route::patch('/jadwal-rutin/{jadwalRutin}', [AdminDashboardController::class, 'updateJadwalRutin'])->name('jadwalRutin.update');
+    Route::patch('/jadwal-rutin/{jadwalRutin}/toggle', [AdminDashboardController::class, 'toggleJadwalRutin'])->name('jadwalRutin.toggle');
+    Route::delete('/jadwal-rutin/{jadwalRutin}', [AdminDashboardController::class, 'destroyJadwalRutin'])->name('jadwalRutin.destroy');
+    Route::patch('/jadwal-praktikum/{mataKuliah}', [AdminDashboardController::class, 'updatePraktikumJadwal'])->name('jadwalPraktikum.update');
 
     Route::get('/modul', [AdminDashboardController::class, 'modul'])->name('modul');
     Route::post('/modul', [AdminDashboardController::class, 'storeModul'])->name('modul.store');

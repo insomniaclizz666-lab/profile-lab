@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Peminjaman;
 use App\Models\PeminjamanLaboratorium;
 use App\Models\LabBlackoutDate;
+use App\Models\JadwalRutinLab;
 use App\Models\ModulPraktikum;
 use App\Models\MataKuliahPraktikum;
 use App\Models\RuangLab;
@@ -138,6 +139,163 @@ class AdminDashboardController extends Controller
     {
         $blackout->delete();
         return back()->with('success', 'Blackout date berhasil dihapus.');
+    }
+
+    /**
+     * MODUL JADWAL KELAS & JAM RUTIN MINGGUAN LABORATORIUM.
+     */
+    public function jadwalRutin(Request $request): View
+    {
+        $query = JadwalRutinLab::with('ruangLab');
+
+        if ($request->filled('ruang_lab_id')) {
+            if ($request->ruang_lab_id === 'all_labs') {
+                $query->whereNull('ruang_lab_id');
+            } else {
+                $query->where('ruang_lab_id', $request->ruang_lab_id);
+            }
+        }
+        if ($request->filled('hari')) {
+            $query->where('hari', $request->hari);
+        }
+
+        $jadwals = $query
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END")
+            ->orderBy('jam_mulai')
+            ->get();
+
+        $ruangLabs  = RuangLab::where('is_active', true)->orderBy('kode')->get();
+        $praktikums = MataKuliahPraktikum::with('ruangLab')
+            ->orderBy('ruang_lab_id')
+            ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 ELSE 7 END")
+            ->orderBy('jam_mulai')
+            ->get();
+
+        $stats = [
+            'total'           => JadwalRutinLab::count(),
+            'aktif'           => JadwalRutinLab::where('is_active', true)->count(),
+            'nonaktif'        => JadwalRutinLab::where('is_active', false)->count(),
+            'praktikum_aktif' => MataKuliahPraktikum::where('status', 'aktif')->count(),
+        ];
+
+        return view('admin.jadwal-rutin.index', compact('jadwals', 'ruangLabs', 'praktikums', 'stats'));
+    }
+
+    public function storeJadwalRutin(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ruang_lab_id'     => 'nullable|exists:ruang_lab,id',
+            'nama_jadwal'      => 'required|string|max:255',
+            'hari'             => 'required|array|min:1',
+            'hari.*'           => 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
+            'jam_mulai'        => 'required|date_format:H:i',
+            'jam_selesai'      => 'required|date_format:H:i|after:jam_mulai',
+            'penanggung_jawab' => 'nullable|string|max:255',
+            'keterangan'       => 'nullable|string|max:255',
+        ], [
+            'hari.required'     => 'Pilih minimal satu hari pelaksanaan.',
+            'jam_selesai.after' => 'Jam selesai harus lebih akhir dari jam mulai.',
+        ]);
+
+        $jamMulai   = $validated['jam_mulai'] . ':00';
+        $jamSelesai = $validated['jam_selesai'] . ':00';
+
+        foreach ($validated['hari'] as $hari) {
+            JadwalRutinLab::create([
+                'ruang_lab_id'     => $validated['ruang_lab_id'] ?: null,
+                'nama_jadwal'      => $validated['nama_jadwal'],
+                'hari'             => $hari,
+                'jam_mulai'        => $jamMulai,
+                'jam_selesai'      => $jamSelesai,
+                'penanggung_jawab' => $validated['penanggung_jawab'] ?? null,
+                'keterangan'       => $validated['keterangan'] ?? null,
+                'is_active'        => true,
+            ]);
+        }
+
+        $jumlahHari = count($validated['hari']);
+        return back()->with('success', "Berhasil menambahkan {$jumlahHari} jadwal rutin mingguan. Kalender peminjaman lab otomatis terkunci di jam tersebut.");
+    }
+
+    public function updateJadwalRutin(Request $request, JadwalRutinLab $jadwalRutin): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ruang_lab_id'     => 'nullable|exists:ruang_lab,id',
+            'nama_jadwal'      => 'required|string|max:255',
+            'hari'             => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
+            'jam_mulai'        => 'required|string|max:8',
+            'jam_selesai'      => 'required|string|max:8',
+            'penanggung_jawab' => 'nullable|string|max:255',
+            'keterangan'       => 'nullable|string|max:255',
+            'is_active'        => 'nullable|boolean',
+        ]);
+
+        $jamMulai   = substr($validated['jam_mulai'], 0, 5) . ':00';
+        $jamSelesai = substr($validated['jam_selesai'], 0, 5) . ':00';
+
+        if ($jamMulai >= $jamSelesai) {
+            return back()->with('error', 'Jam selesai harus lebih akhir dari jam mulai.');
+        }
+
+        $jadwalRutin->update([
+            'ruang_lab_id'     => $validated['ruang_lab_id'] ?: null,
+            'nama_jadwal'      => $validated['nama_jadwal'],
+            'hari'             => $validated['hari'],
+            'jam_mulai'        => $jamMulai,
+            'jam_selesai'      => $jamSelesai,
+            'penanggung_jawab' => $validated['penanggung_jawab'] ?? null,
+            'keterangan'       => $validated['keterangan'] ?? null,
+            'is_active'        => $request->has('is_active') ? (bool) $request->is_active : $jadwalRutin->is_active,
+        ]);
+
+        return back()->with('success', 'Jadwal rutin berhasil diperbarui.');
+    }
+
+    public function toggleJadwalRutin(JadwalRutinLab $jadwalRutin): RedirectResponse
+    {
+        $jadwalRutin->is_active = !$jadwalRutin->is_active;
+        $jadwalRutin->save();
+
+        $statusLabel = $jadwalRutin->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        return back()->with('success', "Jadwal \"{$jadwalRutin->nama_jadwal}\" ({$jadwalRutin->hari}) berhasil {$statusLabel}.");
+    }
+
+    public function destroyJadwalRutin(JadwalRutinLab $jadwalRutin): RedirectResponse
+    {
+        $jadwalRutin->delete();
+        return back()->with('success', 'Jadwal rutin berhasil dihapus.');
+    }
+
+    public function updatePraktikumJadwal(Request $request, MataKuliahPraktikum $mataKuliah): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ruang_lab_id'   => 'nullable|exists:ruang_lab,id',
+            'hari'           => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
+            'jam_mulai'      => 'required|string|max:8',
+            'jam_selesai'    => 'required|string|max:8',
+            'kelas'          => 'nullable|string|max:10',
+            'dosen_pengampu' => 'nullable|string|max:255',
+            'status'         => 'required|in:aktif,selesai,nonaktif',
+        ]);
+
+        $jamMulai   = substr($validated['jam_mulai'], 0, 5) . ':00';
+        $jamSelesai = substr($validated['jam_selesai'], 0, 5) . ':00';
+
+        if ($jamMulai >= $jamSelesai) {
+            return back()->with('error', 'Jam selesai praktikum harus lebih akhir dari jam mulai.');
+        }
+
+        $mataKuliah->update([
+            'ruang_lab_id'   => $validated['ruang_lab_id'] ?: null,
+            'hari'           => $validated['hari'],
+            'jam_mulai'      => $jamMulai,
+            'jam_selesai'    => $jamSelesai,
+            'kelas'          => $validated['kelas'] ?? $mataKuliah->kelas,
+            'dosen_pengampu' => $validated['dosen_pengampu'] ?? null,
+            'status'         => $validated['status'],
+        ]);
+
+        return back()->with('success', "Jadwal praktikum \"{$mataKuliah->nama}\" berhasil diperbarui.");
     }
 
     /**

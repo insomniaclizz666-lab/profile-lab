@@ -53,7 +53,7 @@ class LandingPageTest extends TestCase
 
     public function test_akademik_page_is_accessible(): void
     {
-        $response = $this->get('/akademik');
+        $response = $this->get('/aktifitas');
         $response->assertStatus(200);
         $response->assertSeeText('Layanan Akademik & Praktikum Terpadu');
     }

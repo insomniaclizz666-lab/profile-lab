@@ -6,6 +6,7 @@ use App\Models\Fasilitas;
 use App\Models\Peminjaman;
 use App\Models\RuangLab;
 use App\Models\MataKuliahPraktikum;
+use App\Models\JadwalRutinLab;
 use App\Models\Dosen;
 use App\Models\Layanan;
 use App\Models\Event;
@@ -448,6 +449,34 @@ class HomeController extends Controller
             }
         }
 
+        // 1b. Cek bentrok dengan Jadwal Kelas/Jam Rutin Mingguan
+        $rutinSchedules = JadwalRutinLab::where('is_active', true)
+            ->where(function ($q) use ($ruangLabId) {
+                $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $ruangLabId);
+            })
+            ->where('hari', $hari)
+            ->orderBy('jam_mulai')
+            ->get();
+
+        $bentrokRutin = null;
+        foreach ($rutinSchedules as $jr) {
+            $jrStart = substr($jr->jam_mulai, 0, 8);
+            $jrEnd   = substr($jr->jam_selesai, 0, 8);
+
+            $jadwalHariIni[] = [
+                'tipe'       => 'Jadwal Kelas Rutin',
+                'judul'      => $jr->nama_jadwal,
+                'dosen'      => $jr->penanggung_jawab ?? 'Jadwal Rutin Lab',
+                'jam'        => substr($jrStart, 0, 5) . ' - ' . substr($jrEnd, 0, 5) . ' WIB',
+                'status'     => 'Berulang Mingguan',
+                'badge'      => 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            ];
+
+            if ($currentSesi['start'] < $jrEnd && $currentSesi['end'] > $jrStart) {
+                $bentrokRutin = $jr;
+            }
+        }
+
         // 2. Cek bentrok dengan peminjaman lain yang disetujui / pending
         $peminjamanExisting = \App\Models\Peminjaman::where('ruang_lab_id', $ruangLabId)
             ->where('tanggal_mulai', $tanggal->toDateString())
@@ -484,6 +513,20 @@ class HomeController extends Controller
                 'status'          => 'bentrok_kelas',
                 'conflict_title'  => 'Jadwal Bentrok dengan Kelas Praktikum',
                 'message'         => "Ruangan {$ruang->nama_ruang} pada hari {$hari} sesi {$sesi} sedang digunakan untuk kelas \"{$bentrokKelas->nama}\" ({$jamStr}). Silakan pilih sesi atau hari lain.",
+                'jadwal_hari_ini' => $jadwalHariIni,
+                'ruang'           => $ruang->nama_ruang,
+                'hari'            => $hari,
+                'tanggal'         => $tanggal->translatedFormat('d F Y'),
+            ]);
+        }
+
+        if ($bentrokRutin) {
+            $jamStr = substr($bentrokRutin->jam_mulai, 0, 5) . ' - ' . substr($bentrokRutin->jam_selesai, 0, 5) . ' WIB';
+            return response()->json([
+                'available'       => false,
+                'status'          => 'bentrok_kelas',
+                'conflict_title'  => 'Jadwal Bentrok dengan Jadwal Kelas Rutin',
+                'message'         => "Ruangan {$ruang->nama_ruang} pada hari {$hari} sesi {$sesi} terpakai jadwal kelas rutin \"{$bentrokRutin->nama_jadwal}\" ({$jamStr}). Silakan pilih sesi atau hari lain.",
                 'jadwal_hari_ini' => $jadwalHariIni,
                 'ruang'           => $ruang->nama_ruang,
                 'hari'            => $hari,
@@ -563,6 +606,24 @@ class HomeController extends Controller
                 return redirect()->back()->withInput()->with(
                     'error',
                     "Permohonan Ditolak: Jadwal bertabrakan dengan perkuliahan/praktikum \"{$bentrokKelas->nama}\" di hari {$hari} ({$bentrokKelas->jam_mulai} - {$bentrokKelas->jam_selesai}). Silakan pilih sesi atau tanggal lain."
+                );
+            }
+
+            // Cek jadwal kelas rutin mingguan
+            $bentrokRutin = JadwalRutinLab::where('is_active', true)
+                ->where(function ($q) use ($ruangId) {
+                    $q->whereNull('ruang_lab_id')->orWhere('ruang_lab_id', $ruangId);
+                })
+                ->where('hari', $hari)
+                ->where('jam_mulai', '<', $currentSesi['end'])
+                ->where('jam_selesai', '>', $currentSesi['start'])
+                ->first();
+
+            if ($bentrokRutin) {
+                $jamStr = substr($bentrokRutin->jam_mulai, 0, 5) . ' - ' . substr($bentrokRutin->jam_selesai, 0, 5);
+                return redirect()->back()->withInput()->with(
+                    'error',
+                    "Permohonan Ditolak: Jadwal bertabrakan dengan jadwal kelas rutin \"{$bentrokRutin->nama_jadwal}\" di hari {$hari} ({$jamStr} WIB). Silakan pilih sesi atau tanggal lain."
                 );
             }
 

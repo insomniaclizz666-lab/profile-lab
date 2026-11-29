@@ -24,5 +24,10 @@ class RuangLab extends Model
     {
         return $this->hasMany(LabBlackoutDate::class, 'ruang_lab_id');
     }
+
+    public function jadwalRutin()
+    {
+        return $this->hasMany(JadwalRutinLab::class, 'ruang_lab_id');
+    }
 }
 

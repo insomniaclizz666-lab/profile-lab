@@ -1,7 +1,7 @@
     <!-- FLASH MESSAGE NOTIFIKASI SUCCESS -->
     @if(session('success'))
-    <div id="flashSuccess" class="fixed top-24 right-5 z-50 bg-emerald-600 text-white px-5 py-4 rounded-xl shadow-xl flex items-center gap-3 animate-fade-in">
-        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div id="flashSuccess" class="fixed top-24 right-5 z-50 bg-[#172B4D] border border-[#7BA68D]/60 text-white px-5 py-4 rounded-xl shadow-xl flex items-center gap-3 animate-fade-in">
+        <svg class="w-6 h-6 shrink-0 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
         <span class="text-sm font-semibold">{{ session('success') }}</span>
@@ -10,13 +10,13 @@
     @endif
 
     <!-- MODAL: LOGIN SISTEM (Role-Based Access Preparation) -->
-    <div id="loginModal" class="fixed inset-0 z-50 bg-dark/70 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in border border-slate-200">
+    <div id="loginModal" class="fixed inset-0 z-50 bg-[#172B4D]/75 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
+        <div class="bg-[#FFFDF7] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in border border-[#7BA68D]/40">
             <!-- Modal Header -->
-            <div class="bg-gradient-to-r from-[#0065FF] to-[#0052CC] p-6 text-white flex items-center justify-between">
+            <div class="bg-[#172B4D] p-6 text-white flex items-center justify-between">
                 <div>
                     <h3 class="text-xl font-bold">Login Sistem Wargalab SI</h3>
-                    <p class="text-xs text-[#DEEBFF] mt-1">Pintu Masuk Terpadu Civitas Akademika UTM</p>
+                    <p class="text-xs text-[#F4E6C1]/90 mt-1">Pintu Masuk Terpadu Civitas Akademika UTM</p>
                 </div>
                 <button onclick="closeLoginModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -29,56 +29,56 @@
             <div class="p-6">
                 <!-- Role Selector Tabs -->
                 <div class="mb-5">
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Pilih Peran Pengguna</label>
-                    <div class="grid grid-cols-4 gap-1 p-1 bg-lightbg rounded-xl border border-slate-200 text-xs font-semibold">
-                        <button type="button" onclick="setRole('Mahasiswa')" id="roleBtn-Mahasiswa" class="py-1.5 rounded-lg bg-primary text-white shadow-sm transition">Mhs</button>
-                        <button type="button" onclick="setRole('Dosen')" id="roleBtn-Dosen" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Dosen</button>
-                        <button type="button" onclick="setRole('Laboran')" id="roleBtn-Laboran" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Laboran</button>
-                        <button type="button" onclick="setRole('Admin')" id="roleBtn-Admin" class="py-1.5 rounded-lg text-slate-600 hover:text-[#0065FF] transition">Admin</button>
+                    <label class="block text-xs font-bold text-[#2E3D1F]/75 uppercase tracking-wider mb-2">Pilih Peran Pengguna</label>
+                    <div class="grid grid-cols-4 gap-1 p-1 bg-[#F4E6C1]/50 rounded-xl border border-[#7BA68D]/40 text-xs font-semibold">
+                        <button type="button" onclick="setRole('Mahasiswa')" id="roleBtn-Mahasiswa" class="py-1.5 rounded-lg bg-[#172B4D] text-white shadow-sm transition">Mhs</button>
+                        <button type="button" onclick="setRole('Dosen')" id="roleBtn-Dosen" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Dosen</button>
+                        <button type="button" onclick="setRole('Laboran')" id="roleBtn-Laboran" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Laboran</button>
+                        <button type="button" onclick="setRole('Admin')" id="roleBtn-Admin" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Admin</button>
                     </div>
                 </div>
 
                 <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
                     <div>
-                        <label id="identityLabel" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Induk Mahasiswa (NIM)</label>
+                        <label id="identityLabel" class="block text-xs font-semibold text-[#172B4D] mb-1">Nomor Induk Mahasiswa (NIM)</label>
                         <div class="relative">
                             <input 
                                 type="text" 
                                 id="identityInput"
                                 required 
                                 placeholder="Contoh: 230411100001" 
-                                class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                                class="w-full px-4 py-2.5 text-sm rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:outline-none focus:ring-2 focus:ring-[#172B4D] focus:border-[#172B4D] transition"
                             />
                         </div>
                     </div>
 
                     <div>
                         <div class="flex justify-between items-center mb-1">
-                            <label class="block text-xs font-semibold text-slate-700">Kata Sandi / PIN</label>
-                            <a href="javascript:void(0)" onclick="alert('Silakan hubungi admin laboratorium via helpdesk untuk reset kata sandi.')" class="text-[11px] text-[#0065FF] hover:underline font-medium">Lupa Sandi?</a>
+                            <label class="block text-xs font-semibold text-[#172B4D]">Kata Sandi / PIN</label>
+                            <a href="javascript:void(0)" onclick="alert('Silakan hubungi admin laboratorium via helpdesk untuk reset kata sandi.')" class="text-[11px] text-[#172B4D] hover:text-[#F28C28] hover:underline font-medium">Lupa Sandi?</a>
                         </div>
                         <input 
                              type="password" 
                             required 
                             placeholder="••••••••" 
-                            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+                            class="w-full px-4 py-2.5 text-sm rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:outline-none focus:ring-2 focus:ring-[#172B4D] focus:border-[#172B4D] transition"
                         />
                     </div>
 
-                    <div class="flex items-center justify-between text-xs text-slate-600">
+                    <div class="flex items-center justify-between text-xs text-[#2E3D1F]">
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" class="rounded text-[#0065FF] focus:ring-[#0065FF]">
+                            <input type="checkbox" class="rounded text-[#172B4D] focus:ring-[#172B4D]">
                             <span>Ingat sesi saya</span>
                         </label>
-                        <span id="roleIndicator" class="font-medium text-[#0065FF]">Login sebagai: Mahasiswa</span>
+                        <span id="roleIndicator" class="font-medium text-[#172B4D]">Login sebagai: Mahasiswa</span>
                     </div>
 
-                    <button type="submit" class="w-full py-3 bg-[#0065FF] hover:bg-[#0052CC] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 transition active:scale-95 text-sm">
+                    <button type="submit" class="w-full py-3 bg-[#F28C28] hover:bg-[#dc7a19] text-white font-bold rounded-xl shadow-md transition active:scale-95 text-sm">
                         Masuk ke Dashboard
                     </button>
                 </form>
 
-                <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+                <div class="mt-4 pt-4 border-t border-[#7BA68D]/30 text-center text-xs text-[#2E3D1F]/65">
                     Akses dilindungi SSO & enkripsi kampus Universitas Trunojoyo Madura.
                 </div>
             </div>
@@ -90,12 +90,12 @@
     @endphp
 
     <!-- MODAL: FORM PEMINJAMAN ALAT & RUANG LAB (ANTI-BENTROK JADWAL KELAS) -->
-    <div id="pinjamModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
-            <div class="bg-[#0065FF] p-5 text-white flex items-center justify-between shrink-0">
+    <div id="pinjamModal" class="fixed inset-0 z-50 bg-[#172B4D]/75 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
+        <div class="bg-[#FFFDF7] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden border border-[#7BA68D]/40 flex flex-col max-h-[92vh]">
+            <div class="bg-[#172B4D] p-5 text-white flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base sm:text-lg font-bold">Formulir Peminjaman Fasilitas & Ruang Lab</h3>
-                    <p class="text-xs text-[#DEEBFF] mt-0.5" id="pinjamToolName">Pilih Ruang / Fasilitas Laboratorium</p>
+                    <p class="text-xs text-[#F4E6C1]/90 mt-0.5" id="pinjamToolName">Pilih Ruang / Fasilitas Laboratorium</p>
                 </div>
                 <button onclick="closePinjamModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,10 +110,10 @@
 
                 <!-- Pilihan Ruang Lab (Untuk Validasi Jadwal Kelas) -->
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">
-                        Pilih Ruang Laboratorium <span class="text-xs text-slate-400 font-normal">(Wajib jika meminjam ruangan)</span>
+                    <label class="block font-semibold text-[#172B4D] mb-1">
+                        Pilih Ruang Laboratorium <span class="text-xs text-[#2E3D1F]/65 font-normal">(Wajib jika meminjam ruangan)</span>
                     </label>
-                    <select name="ruang_lab_id" id="inputRuangLabId" onchange="cekKetersediaanJadwal()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none bg-white text-slate-800">
+                    <select name="ruang_lab_id" id="inputRuangLabId" onchange="cekKetersediaanJadwal()" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 focus:ring-2 focus:ring-[#172B4D] focus:outline-none bg-white text-[#2E3D1F]">
                         <option value="">-- Peminjaman Alat / Fasilitas Non-Ruang --</option>
                         @foreach($daftarRuangLab as $rl)
                             <option value="{{ $rl->id }}" data-kode="{{ $rl->kode }}" data-nama="{{ $rl->nama_ruang }}">
@@ -126,16 +126,16 @@
                 <!-- Tanggal & Sesi Peminjaman -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tanggal Peminjaman <span class="text-rose-500">*</span></label>
+                        <label class="block font-semibold text-[#172B4D] mb-1">Tanggal Peminjaman <span class="text-rose-500">*</span></label>
                         <input type="date" name="tanggal_mulai" id="inputTanggalPinjam" required
                                value="{{ now()->addDay()->format('Y-m-d') }}"
                                min="{{ now()->format('Y-m-d') }}"
                                onchange="cekKetersediaanJadwal()"
-                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none text-slate-800" />
+                               class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white focus:ring-2 focus:ring-[#172B4D] focus:outline-none text-[#2E3D1F]" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Sesi Waktu <span class="text-rose-500">*</span></label>
-                        <select name="sesi" id="inputSesiPinjam" onchange="cekKetersediaanJadwal()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none bg-white text-slate-800">
+                        <label class="block font-semibold text-[#172B4D] mb-1">Sesi Waktu <span class="text-rose-500">*</span></label>
+                        <select name="sesi" id="inputSesiPinjam" onchange="cekKetersediaanJadwal()" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 focus:ring-2 focus:ring-[#172B4D] focus:outline-none bg-white text-[#2E3D1F]">
                             <option value="Pagi (08:00 - 12:00)">Pagi (08:00 - 12:00 WIB)</option>
                             <option value="Siang (13:00 - 17:00)">Siang (13:00 - 17:00 WIB)</option>
                             <option value="Malam (18:30 - 21:00)">Malam (18:30 - 21:00 WIB)</option>
@@ -145,54 +145,54 @@
                 </div>
 
                 <!-- BOX STATUS KETERSEDIAAN JADWAL (LIVE AVAILABILITY CHECKER) -->
-                <div id="availabilityBox" class="p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-slate-50 border-slate-200">
+                <div id="availabilityBox" class="p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-[#F4E6C1]/45 border-[#7BA68D]/40 text-[#2E3D1F]">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold flex items-center gap-1.5" id="availabilityTitle">
-                            <span class="w-2 h-2 rounded-full bg-slate-400"></span> Status Ketersediaan: Menunggu Pilihan
+                        <span class="font-bold flex items-center gap-1.5 text-[#172B4D]" id="availabilityTitle">
+                            <span class="w-2 h-2 rounded-full bg-[#7BA68D]"></span> Status Ketersediaan: Menunggu Pilihan
                         </span>
-                        <button type="button" onclick="toggleJadwalDetail()" id="btnToggleJadwal" class="text-[11px] font-semibold text-[#0065FF] hover:underline hidden">
+                        <button type="button" onclick="toggleJadwalDetail()" id="btnToggleJadwal" class="text-[11px] font-semibold text-[#172B4D] hover:text-[#F28C28] hover:underline hidden">
                             Lihat Agenda Hari Ini ▾
                         </button>
                     </div>
-                    <p id="availabilityDesc" class="text-slate-600 leading-relaxed">
+                    <p id="availabilityDesc" class="text-[#2E3D1F]/80 leading-relaxed">
                         Pilih ruangan lab, tanggal, dan sesi untuk memverifikasi ketersediaan jadwal agar tidak bentrok dengan jadwal kelas praktikum.
                     </p>
                     <!-- Detail Jadwal Kegiatan Hari Tersebut -->
-                    <div id="jadwalDetailList" class="mt-2 pt-2 border-t border-slate-200 space-y-1.5 hidden">
+                    <div id="jadwalDetailList" class="mt-2 pt-2 border-t border-[#7BA68D]/30 space-y-1.5 hidden">
                         <!-- Populated by JS -->
                     </div>
                 </div>
 
                 <!-- Data Peminjam -->
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Nama Mahasiswa / Dosen Peminjam <span class="text-rose-500">*</span></label>
-                    <input type="text" name="nama_peminjam" required value="{{ auth()->user()?->name }}" placeholder="Nama Lengkap" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <label class="block font-semibold text-[#172B4D] mb-1">Nama Mahasiswa / Dosen Peminjam <span class="text-rose-500">*</span></label>
+                    <input type="text" name="nama_peminjam" required value="{{ auth()->user()?->name }}" placeholder="Nama Lengkap" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:ring-2 focus:ring-[#172B4D] focus:outline-none" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">NIM / NIP <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nim_nip" required value="{{ auth()->user()?->nim_nip }}" placeholder="Contoh: 230411100..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none" />
+                        <label class="block font-semibold text-[#172B4D] mb-1">NIM / NIP <span class="text-rose-500">*</span></label>
+                        <input type="text" name="nim_nip" required value="{{ auth()->user()?->nim_nip }}" placeholder="Contoh: 230411100..." class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:ring-2 focus:ring-[#172B4D] focus:outline-none" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">No. WhatsApp <span class="text-rose-500">*</span></label>
-                        <input type="text" name="no_telp" required value="{{ auth()->user()?->no_telp }}" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none" />
+                        <label class="block font-semibold text-[#172B4D] mb-1">No. WhatsApp <span class="text-rose-500">*</span></label>
+                        <input type="text" name="no_telp" required value="{{ auth()->user()?->no_telp }}" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:ring-2 focus:ring-[#172B4D] focus:outline-none" />
                     </div>
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Email Pengguna (Untuk Notifikasi Status) <span class="text-rose-500">*</span></label>
-                    <input type="email" name="email" required value="{{ auth()->user()?->email }}" placeholder="nama@student.trunojoyo.ac.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none" />
+                    <label class="block font-semibold text-[#172B4D] mb-1">Email Pengguna (Untuk Notifikasi Status) <span class="text-rose-500">*</span></label>
+                    <input type="email" name="email" required value="{{ auth()->user()?->email }}" placeholder="nama@student.trunojoyo.ac.id" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:ring-2 focus:ring-[#172B4D] focus:outline-none" />
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Keperluan Peminjaman & Keterangan <span class="text-rose-500">*</span></label>
-                    <textarea name="keperluan" rows="3" required placeholder="Jelaskan tujuan peminjaman (misal: Praktikum mandiri tugas besar Web, kegiatan UKM, riset skripsi, dll)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:outline-none"></textarea>
+                    <label class="block font-semibold text-[#172B4D] mb-1">Keperluan Peminjaman & Keterangan <span class="text-rose-500">*</span></label>
+                    <textarea name="keperluan" rows="3" required placeholder="Jelaskan tujuan peminjaman (misal: Praktikum mandiri tugas besar Web, kegiatan UKM, riset skripsi, dll)..." class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:ring-2 focus:ring-[#172B4D] focus:outline-none"></textarea>
                 </div>
 
-                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 shrink-0">
-                    <button type="button" onclick="closePinjamModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
-                    <button type="submit" id="btnSubmitPeminjaman" class="px-5 py-2 rounded-xl bg-[#0065FF] text-white font-bold hover:bg-[#0052CC] shadow-md shadow-blue-500/20 transition flex items-center gap-2">
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-[#7BA68D]/30 shrink-0">
+                    <button type="button" onclick="closePinjamModal()" class="px-4 py-2 rounded-xl border border-[#7BA68D]/50 text-[#2E3D1F] hover:bg-[#F4E6C1]/50 font-medium">Batal</button>
+                    <button type="submit" id="btnSubmitPeminjaman" class="px-5 py-2 rounded-xl bg-[#F28C28] text-white font-bold hover:bg-[#dc7a19] shadow-md transition flex items-center gap-2">
                         <span>Kirim Permohonan</span>
                     </button>
                 </div>
@@ -229,9 +229,9 @@
             roles.forEach(r => {
                 const btn = document.getElementById(`roleBtn-${r}`);
                 if (r === role) {
-                    btn.className = 'py-1.5 rounded-lg bg-primary text-white shadow-sm transition';
+                    btn.className = 'py-1.5 rounded-lg bg-[#172B4D] text-white shadow-sm transition';
                 } else {
-                    btn.className = 'py-1.5 rounded-lg text-slate-600 hover:text-primary transition';
+                    btn.className = 'py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition';
                 }
             });
 
@@ -326,11 +326,11 @@
                 const sesi = sesiSelect ? sesiSelect.value : 'Pagi (08:00 - 12:00)';
 
                 if (!ruangId) {
-                    box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-blue-50/70 border-blue-200 text-blue-900';
-                    title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Mode Peminjaman Alat / Fasilitas Non-Ruang';
+                    box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-[#F4E6C1]/50 border-[#7BA68D]/50 text-[#172B4D]';
+                    title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-[#172B4D]"></span> Mode Peminjaman Alat / Fasilitas Non-Ruang';
                     desc.textContent = 'Peminjaman alat atau hardware portabel dapat diajukan tanpa reservasi ruangan khusus. Silakan lanjutkan.';
                     btnSubmit.disabled = false;
-                    btnSubmit.className = 'px-5 py-2 rounded-xl bg-[#0065FF] text-white font-bold hover:bg-[#0052CC] shadow-md shadow-blue-500/20 transition cursor-pointer';
+                    btnSubmit.className = 'px-5 py-2 rounded-xl bg-[#F28C28] text-white font-bold hover:bg-[#dc7a19] shadow-md transition cursor-pointer';
                     btnSubmit.innerHTML = '<span>Kirim Permohonan</span>';
                     btnToggle.classList.add('hidden');
                     listDetail.classList.add('hidden');
@@ -338,27 +338,27 @@
                 }
 
                 if (!tanggal) {
-                    box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-slate-50 border-slate-200 text-slate-600';
-                    title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Silakan Pilih Tanggal Peminjaman';
+                    box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-[#F4E6C1]/40 border-[#7BA68D]/40 text-[#2E3D1F]';
+                    title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-[#7BA68D]"></span> Silakan Pilih Tanggal Peminjaman';
                     desc.textContent = 'Tentukan tanggal penggunaan untuk memverifikasi ketersediaan ruang laboratorium.';
                     btnToggle.classList.add('hidden');
                     return;
                 }
 
                 // Show loading status
-                title.innerHTML = '<svg class="animate-spin h-3.5 w-3.5 text-blue-600 inline mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memverifikasi Ketersediaan Jadwal...';
+                title.innerHTML = '<svg class="animate-spin h-3.5 w-3.5 text-[#172B4D] inline mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Memverifikasi Ketersediaan Jadwal...';
                 desc.textContent = 'Memeriksa sinkronisasi jadwal praktikum perkuliahan & peminjaman lain...';
 
                 fetch(`/api/cek-ketersediaan-lab?ruang_lab_id=${ruangId}&tanggal=${encodeURIComponent(tanggal)}&sesi=${encodeURIComponent(sesi)}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.available) {
-                            box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-emerald-50 border-emerald-300 text-emerald-950 shadow-xs';
-                            title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span> <span class="font-bold text-emerald-800">Jadwal TERSEDIA (AVAILABLE)</span>';
+                            box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-[#7BA68D]/15 border-[#7BA68D] text-[#2E3D1F] shadow-xs';
+                            title.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-[#7BA68D] shrink-0"></span> <span class="font-bold text-[#172B4D]">Jadwal TERSEDIA (AVAILABLE)</span>';
                             desc.innerHTML = `<span class="font-medium">${data.message}</span>`;
                             btnSubmit.disabled = false;
-                            btnSubmit.className = 'px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-md shadow-emerald-600/25 transition cursor-pointer flex items-center gap-1.5';
-                            btnSubmit.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <span>Kirim Permohonan (Aman)</span>';
+                            btnSubmit.className = 'px-5 py-2 rounded-xl bg-[#172B4D] text-white font-bold hover:bg-[#0F1E38] shadow-md transition cursor-pointer flex items-center gap-1.5';
+                            btnSubmit.innerHTML = '<svg class="w-4 h-4 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <span>Kirim Permohonan (Aman)</span>';
                         } else {
                             box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-rose-50 border-rose-300 text-rose-950 shadow-xs';
                             title.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span> <span class="font-bold text-rose-800">${data.conflict_title || 'TIDAK TERSEDIA (BENTROK)'}</span>`;
