@@ -179,7 +179,7 @@ Route::get('/storage/{path}', function (string $path) {
         abort(404);
     }
 
-    if (config('filesystems.disks.public.driver') === 's3' && config('filesystems.disks.public.url')) {
+    if (in_array(config('filesystems.disks.public.driver'), ['s3', 'supabase-s3'], true) && config('filesystems.disks.public.url')) {
         return redirect()->away($disk->url($path));
     }
 

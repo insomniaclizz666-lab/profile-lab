@@ -7,7 +7,7 @@ $useS3Storage = (bool) (
 );
 
 $s3Defaults = [
-    'driver' => 's3',
+    'driver' => 'supabase-s3',
     'key' => env('AWS_ACCESS_KEY_ID'),
     'secret' => env('AWS_SECRET_ACCESS_KEY'),
     'region' => env('AWS_DEFAULT_REGION', 'ap-southeast-1'),
