@@ -6,6 +6,7 @@ use App\Filesystem\SupabaseS3Adapter;
 use Carbon\Carbon;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use League\Flysystem\Filesystem;
 
@@ -24,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Set locale Carbon ke Bahasa Indonesia agar format tanggal tampil dalam Bahasa Indonesia
         Carbon::setLocale('id');
 
