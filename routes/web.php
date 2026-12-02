@@ -175,12 +175,15 @@ Route::get('/storage/{path}', function (string $path) {
     }
 
     $disk = Storage::disk('public');
-    if (! $disk->exists($path)) {
-        abort(404);
-    }
 
     if (in_array(config('filesystems.disks.public.driver'), ['s3', 'supabase-s3'], true) && config('filesystems.disks.public.url')) {
-        return redirect()->away($disk->url($path));
+        return redirect()->away($disk->url($path), 302, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    if (! $disk->exists($path)) {
+        abort(404);
     }
 
     $mime = $disk->mimeType($path) ?: 'application/octet-stream';
@@ -195,4 +198,4 @@ Route::get('/storage/{path}', function (string $path) {
         'Content-Type'  => $mime,
         'Cache-Control' => 'public, max-age=86400',
     ]);
-})->where('path', '.*')->name('storage.proxy');
+})->withoutMiddleware('web')->where('path', '.*')->name('storage.proxy');
