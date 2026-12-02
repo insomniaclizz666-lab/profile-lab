@@ -26,7 +26,7 @@ Buka **Project Settings → Environment Variables**, lalu tambahkan variabel ber
 | `APP_ENV` | `production` | Wajib `production` |
 | `APP_DEBUG` | `false` | Wajib `false` di production agar stack trace tidak bocor |
 | `APP_KEY` | `base64:<hasil-key-generate>` | Generate lokal dengan `php artisan key:generate --show`, jangan masukkan ke repo |
-| `APP_URL` | `https://nama-proyek.vercel.app` | URL domain Vercel Anda (atau custom domain) |
+| `APP_URL` | `https://profile-lab_SI.vercel.app` | URL domain Vercel Anda (atau custom domain) |
 | `DB_CONNECTION` | `pgsql` | Driver database PostgreSQL |
 | `DB_HOST` | `aws-0-ap-southeast-1.pooler.supabase.com` | Host Supabase (disarankan Connection Pooler untuk serverless) |
 | `DB_PORT` | `6543` | Port Supabase Pooler (`6543` untuk Transaction Pooler, `5432` untuk Session/Direct) |
@@ -45,6 +45,24 @@ Buka **Project Settings → Environment Variables**, lalu tambahkan variabel ber
 | `APP_EVENTS_CACHE` | `/tmp/storage/bootstrap/cache/events.php` | Cache event discovery Laravel di `/tmp` |
 
 Pastikan seluruh migrasi database (termasuk tabel `sessions` dan `cache`) sudah dijalankan ke Supabase sebelum mengakses aplikasi.
+
+### Variabel Tambahan untuk Upload File Permanen (Supabase Storage S3)
+
+Agar fitur upload (gambar komunitas, avatar, surat izin lab, berita, modul praktikum, dll.) tidak error `Read-only file system` di Vercel:
+
+1. Buka **Supabase Dashboard → Storage → New bucket**, buat bucket (misalnya `uploads`) dan aktifkan **Public bucket**.
+2. Buka **Supabase Dashboard → Project Settings → Storage → S3 Access Keys → New access key**, lalu catat Access Key ID, Secret Access Key, Endpoint, dan Region.
+3. Tambahkan variabel berikut di **Vercel → Settings → Environment Variables**:
+
+| Variabel | Nilai Contoh / Wajib | Keterangan |
+|---|---|---|
+| `AWS_ACCESS_KEY_ID` | `<s3-access-key-id>` | Dari Supabase Storage → S3 Access Keys |
+| `AWS_SECRET_ACCESS_KEY` | `<s3-secret-access-key>` | Dari Supabase Storage → S3 Access Keys |
+| `AWS_DEFAULT_REGION` | `ap-southeast-1` | Sesuaikan dengan Region project Supabase |
+| `AWS_BUCKET` | `uploads` | Nama bucket yang dibuat di Supabase Storage |
+| `AWS_ENDPOINT` | `https://<project-ref>.storage.supabase.co/storage/v1/s3` | S3 Endpoint dari dashboard Supabase |
+| `AWS_URL` | `https://<project-ref>.supabase.co/storage/v1/object/public/uploads` | URL publik bucket (opsional; kosongkan jika bucket Private) |
+| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` | Wajib `true` untuk Supabase Storage S3 |
 
 ---
 

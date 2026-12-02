@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ModulPraktikumController;
@@ -162,3 +163,36 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
         Route::get('/laporan', [AdminDashboardController::class, 'laporan'])->name('laporan');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Storage Asset Proxy (Untuk Vercel Serverless / S3 Supabase Storage)
+|--------------------------------------------------------------------------
+*/
+Route::get('/storage/{path}', function (string $path) {
+    if (str_contains($path, '..')) {
+        abort(404);
+    }
+
+    $disk = Storage::disk('public');
+    if (! $disk->exists($path)) {
+        abort(404);
+    }
+
+    if (config('filesystems.disks.public.driver') === 's3' && config('filesystems.disks.public.url')) {
+        return redirect()->away($disk->url($path));
+    }
+
+    $mime = $disk->mimeType($path) ?: 'application/octet-stream';
+
+    return response()->stream(function () use ($disk, $path) {
+        $stream = $disk->readStream($path);
+        if (is_resource($stream)) {
+            fpassthru($stream);
+            fclose($stream);
+        }
+    }, 200, [
+        'Content-Type'  => $mime,
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('storage.proxy');
