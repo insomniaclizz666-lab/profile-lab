@@ -25,7 +25,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        if (
+            $this->app->environment('production')
+            || isset($_SERVER['VERCEL'])
+            || isset($_SERVER['VERCEL_URL'])
+            || getenv('VERCEL') !== false
+            || getenv('VERCEL_URL') !== false
+        ) {
             URL::forceScheme('https');
         }
 
