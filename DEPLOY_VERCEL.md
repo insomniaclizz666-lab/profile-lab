@@ -1,0 +1,68 @@
+# Panduan Deploy Laravel ke Vercel (`vercel-php`)
+
+Panduan singkat untuk men-deploy aplikasi Laravel + Vite + PostgreSQL (Supabase) ini ke Vercel menggunakan runtime komunitas `vercel-php`.
+
+## 1. Pengaturan di Vercel Project Settings
+
+Saat mengimpor repositori Git ke Vercel (menu **Project Settings → Build & Deployment**), pastikan pengaturannya:
+
+- **Framework Preset**: `Other`
+- **Build Command**: `npm run build`
+- **Output Directory**: `public`
+
+> Konfigurasi ini juga sudah didefinisikan di [`vercel.json`](./vercel.json).
+
+---
+
+## 2. Environment Variables di Dashboard Vercel
+
+Buka **Project Settings → Environment Variables**, lalu tambahkan variabel berikut secara manual.
+
+> **Penting:** Nilai Environment Variable di dashboard Vercel ditulis **tanpa tanda kutip** (`"` atau `'`). Contoh: tulis `Website Lab SI`, bukan `"Website Lab SI"`.
+
+| Variabel | Nilai Contoh / Wajib | Keterangan |
+|---|---|---|
+| `APP_NAME` | `Website Lab SI` | Nama aplikasi (tulis tanpa tanda kutip jika ada spasi) |
+| `APP_ENV` | `production` | Wajib `production` |
+| `APP_DEBUG` | `false` | Wajib `false` di production agar stack trace tidak bocor |
+| `APP_KEY` | `base64:<hasil-key-generate>` | Generate lokal dengan `php artisan key:generate --show`, jangan masukkan ke repo |
+| `APP_URL` | `https://nama-proyek.vercel.app` | URL domain Vercel Anda (atau custom domain) |
+| `DB_CONNECTION` | `pgsql` | Driver database PostgreSQL |
+| `DB_HOST` | `aws-0-ap-southeast-1.pooler.supabase.com` | Host Supabase (disarankan Connection Pooler untuk serverless) |
+| `DB_PORT` | `6543` | Port Supabase Pooler (`6543` untuk Transaction Pooler, `5432` untuk Session/Direct) |
+| `DB_DATABASE` | `postgres` | Nama database Supabase |
+| `DB_USERNAME` | `postgres.<project-ref>` | Username database dari dashboard Supabase |
+| `DB_PASSWORD` | `<password-database-supabase>` | Password database Supabase (isi manual di Vercel, jangan di-commit) |
+| `DB_SSLMODE` | `require` | Wajib untuk koneksi TLS ke Supabase |
+| `SESSION_DRIVER` | `database` | Menyimpan session ke tabel `sessions` di PostgreSQL |
+| `CACHE_STORE` | `database` | Menyimpan cache ke tabel `cache` di PostgreSQL |
+| `LOG_CHANNEL` | `stderr` | Mengarahkan log Laravel ke stderr agar muncul di Vercel Runtime Logs |
+| `VIEW_COMPILED_PATH` | `/tmp/storage/framework/views` | Direktori sementara untuk hasil kompilasi Blade |
+| `APP_SERVICES_CACHE` | `/tmp/storage/bootstrap/cache/services.php` | Cache provider/services Laravel di `/tmp` |
+| `APP_PACKAGES_CACHE` | `/tmp/storage/bootstrap/cache/packages.php` | Cache manifest package Laravel di `/tmp` |
+| `APP_CONFIG_CACHE` | `/tmp/storage/bootstrap/cache/config.php` | Cache konfigurasi Laravel di `/tmp` |
+| `APP_ROUTES_CACHE` | `/tmp/storage/bootstrap/cache/routes-v7.php` | Cache route Laravel di `/tmp` |
+| `APP_EVENTS_CACHE` | `/tmp/storage/bootstrap/cache/events.php` | Cache event discovery Laravel di `/tmp` |
+
+Pastikan seluruh migrasi database (termasuk tabel `sessions` dan `cache`) sudah dijalankan ke Supabase sebelum mengakses aplikasi.
+
+---
+
+## 3. Cara Melihat Runtime Logs (Jika Terjadi Error 500)
+
+Jika halaman menampilkan **500 Internal Server Error**:
+
+1. Buka dashboard Vercel dan pilih proyek Anda.
+2. Masuk ke tab **Logs** (atau **Deployments** → pilih deployment aktif → tab **Runtime Logs** / **Functions**).
+3. Filter berdasarkan status `500` atau function `api/index.php`.
+4. Karena `LOG_CHANNEL=stderr` diaktifkan, pesan error dan stack trace Laravel akan tampil langsung di Runtime Logs.
+
+---
+
+## 4. Batasan Serverless di Vercel
+
+Perhatikan keterbatasan berikut saat menjalankan Laravel di Vercel:
+
+- **File upload tidak permanen**: Filesystem container Vercel bersifat *read-only* kecuali folder `/tmp`, dan isi `/tmp` bersifat sementara (*ephemeral* — bisa hilang kapan saja antar request atau deployment). Fitur upload ke disk lokal (`storage/app/public` atau `storage/app/private`) tidak akan bertahan lama dan `php artisan storage:link` tidak bekerja secara persisten. Untuk upload permanen di production, gunakan object storage eksternal seperti **Supabase Storage** (atau S3-compatible storage).
+- **Queue worker & scheduler tidak berjalan**: Vercel adalah platform *serverless* berbasis request HTTP, sehingga `php artisan queue:work` dan `php artisan schedule:run` tidak berjalan terus-menerus di latar belakang. Gunakan `QUEUE_CONNECTION=sync` jika tidak memakai worker terpisah, atau jalankan worker/cron di layanan eksternal (misalnya Vercel Cron Jobs yang memanggil endpoint tertentu).
+- **Cold start**: Function PHP yang lama tidak menerima trafik akan mengalami *cold start* saat request pertama masuk, sehingga respons awal bisa sedikit lebih lambat.
