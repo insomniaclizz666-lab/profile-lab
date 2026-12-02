@@ -24,6 +24,7 @@ use App\Models\Testimoni;
 use App\Models\Layanan;
 use App\Models\PengaturanHalaman;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -409,7 +410,9 @@ class AdminDashboardController extends Controller
         $modul->judul          = $validated['judul'];
         $modul->versi          = $validated['versi'] ?? $modul->versi;
         $modul->ringkasan      = $validated['ringkasan'] ?? $modul->ringkasan;
-        $modul->is_published   = $request->has('is_published') ? (bool) $request->is_published : true;
+        $modul->is_published   = $request->has('is_published')
+            ? filter_var($request->input('is_published'), FILTER_VALIDATE_BOOLEAN)
+            : false;
         $modul->save();
 
         return back()->with('success', 'Modul praktikum berhasil diperbarui.');
@@ -449,7 +452,7 @@ class AdminDashboardController extends Controller
         }
 
         $bisaDipinjam = Auth::user()?->role === 'superadmin'
-            ? $request->boolean('bisa_dipinjam', true)
+            ? ($request->has('bisa_dipinjam') ? filter_var($request->input('bisa_dipinjam'), FILTER_VALIDATE_BOOLEAN) : true)
             : true;
 
         Fasilitas::create([
@@ -495,7 +498,7 @@ class AdminDashboardController extends Controller
         }
 
         $bisaDipinjam = Auth::user()?->role === 'superadmin'
-            ? $request->boolean('bisa_dipinjam', false)
+            ? ($request->has('bisa_dipinjam') ? filter_var($request->input('bisa_dipinjam'), FILTER_VALIDATE_BOOLEAN) : false)
             : $fasilitas->bisa_dipinjam;
 
         $fasilitas->update([
@@ -562,15 +565,17 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
+            'username' => 'required_without:email|nullable|string|min:3|max:50|alpha_dash|unique:users,username',
+            'email'    => 'required_without:username|nullable|email|unique:users,email',
             'nim_nip'  => 'required|string|max:30',
             'role'     => 'required|in:user,admin,superadmin',
-            'password' => 'required|string|min:8',
+            'password' => 'required|string|min:6',
         ]);
 
         User::create([
             'name'     => $validated['name'],
-            'email'    => $validated['email'],
+            'username' => !empty($validated['username']) ? strtolower($validated['username']) : null,
+            'email'    => $validated['email'] ?? null,
             'nim_nip'  => $validated['nim_nip'],
             'role'     => $validated['role'],
             'password' => Hash::make($validated['password']),
@@ -583,16 +588,18 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email,' . $user->id,
+            'username' => 'required_without:email|nullable|string|min:3|max:50|alpha_dash|unique:users,username,' . $user->id,
+            'email'    => 'required_without:username|nullable|email|unique:users,email,' . $user->id,
             'nim_nip'  => 'required|string|max:30',
             'role'     => 'required|in:user,admin,superadmin',
-            'password' => 'nullable|string|min:8',
+            'password' => 'nullable|string|min:6',
         ]);
 
-        $user->name    = $validated['name'];
-        $user->email   = $validated['email'];
-        $user->nim_nip = $validated['nim_nip'];
-        $user->role    = $validated['role'];
+        $user->name     = $validated['name'];
+        $user->username = !empty($validated['username']) ? strtolower($validated['username']) : null;
+        $user->email    = $validated['email'] ?? null;
+        $user->nim_nip  = $validated['nim_nip'];
+        $user->role     = $validated['role'];
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
@@ -925,7 +932,9 @@ class AdminDashboardController extends Controller
         $berita->ringkasan = $validated['ringkasan'];
         $berita->isi       = $validated['isi'];
         $berita->penulis   = $validated['penulis'] ?? 'Admin Lab SI';
-        $berita->is_active = $request->boolean('is_active', true);
+        $berita->is_active = $request->has('is_active')
+            ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN)
+            : false;
         $berita->save();
 
         return back()->with('success', 'Berita/pengumuman berhasil diperbarui.');

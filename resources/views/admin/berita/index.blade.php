@@ -247,6 +247,7 @@
             </div>
 
             <div class="flex items-center gap-2 pt-1">
+                <input type="hidden" name="is_active" value="0">
                 <input type="checkbox" id="edit_berita_is_active" name="is_active" value="1" class="rounded text-blue-600 focus:ring-blue-500">
                 <label for="edit_berita_is_active" class="text-xs font-medium text-slate-700 dark:text-slate-300">Publikasikan artikel (Aktif dan tampil di website)</label>
             </div>

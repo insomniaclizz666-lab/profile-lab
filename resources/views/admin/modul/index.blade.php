@@ -308,6 +308,7 @@
             </div>
 
             <div class="flex items-center gap-2 pt-2">
+                <input type="hidden" name="is_published" value="0">
                 <input type="checkbox" id="edit_modul_is_published" name="is_published" value="1" class="rounded text-blue-600 focus:ring-blue-500">
                 <label for="edit_modul_is_published" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Publikasikan modul di halaman web</label>
             </div>

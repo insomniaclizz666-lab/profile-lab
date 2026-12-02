@@ -181,7 +181,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-bold text-white truncate">{{ auth()->user()?->name ?? 'Admin' }}</p>
-                        <p class="text-[10px] text-blue-200 truncate">{{ auth()->user()?->email ?? '-' }}</p>
+                        <p class="text-[10px] text-blue-200 truncate">{{ auth()->user()?->email ?? (auth()->user()?->username ? '@' . auth()->user()->username : '-') }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -234,6 +234,20 @@
                             <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             <span>{{ session('error') }}</span>
                         </div>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="mb-6 p-4 rounded-2xl bg-rose-50 text-rose-800 text-xs border border-rose-200 shadow-2xs space-y-1">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>Gagal memproses input, periksa kembali data berikut:</span>
+                        </p>
+                        <ul class="list-disc list-inside pl-1 space-y-0.5">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
 

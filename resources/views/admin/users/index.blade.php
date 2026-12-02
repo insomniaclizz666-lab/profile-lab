@@ -8,7 +8,7 @@
     <!-- Form Tambah User Admin / Laboran -->
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Tambah Akun Baru</h3>
-        <form action="{{ route('admin.users.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+        <form action="{{ route('admin.users.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4">
             @csrf
             <div>
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Lengkap</label>
@@ -19,8 +19,12 @@
                 <input type="text" name="nim_nip" required placeholder="1987... / 2204..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
-                <input type="email" name="email" required placeholder="email@utm.ac.id" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Username</label>
+                <input type="text" name="username" placeholder="budi_si23" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email (Opsional)</label>
+                <input type="email" name="email" placeholder="email@utm.ac.id" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
             </div>
             <div>
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Role Aktor</label>
@@ -33,7 +37,7 @@
             <div>
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Kata Sandi</label>
                 <div class="flex gap-2">
-                    <input type="password" name="password" required placeholder="Min 8 Karakter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <input type="password" name="password" required placeholder="Min 6 Karakter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     <button type="submit" class="py-2 px-3 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
                         Simpan
                     </button>
@@ -69,7 +73,11 @@
                         <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition">
                             <td class="py-4 px-6">
                                 <p class="font-bold text-slate-900 dark:text-white">{{ $u->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $u->email }}</p>
+                                <p class="text-xs text-slate-500">
+                                    {{ $u->username ? '@' . $u->username : '' }}
+                                    @if($u->username && $u->email) • @endif
+                                    {{ $u->email ?? ($u->username ? '' : '-') }}
+                                </p>
                             </td>
                             <td class="py-4 px-6 font-mono text-xs text-slate-600 dark:text-slate-400">
                                 {{ $u->nim_nip ?? '-' }}
@@ -148,15 +156,21 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
-                <input type="email" id="edit_user_email" name="email" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Username</label>
+                    <input type="text" id="edit_user_username" name="username" placeholder="budi_si23" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email (Opsional)</label>
+                    <input type="email" id="edit_user_email" name="email" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                </div>
             </div>
 
             <div>
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Ganti Password (Opsional)</label>
                 <input type="password" name="password" placeholder="Biarkan kosong jika tidak diubah" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-                <p class="text-[11px] text-slate-400 mt-1">Minimal 8 karakter jika ingin mengganti.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Minimal 6 karakter jika ingin mengganti.</p>
             </div>
 
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -178,6 +192,7 @@ function bukaModalEditUser(user) {
     form.action = "{{ url('/admin/users') }}/" + user.id;
     document.getElementById('edit_user_name').value = user.name || '';
     document.getElementById('edit_user_nim_nip').value = user.nim_nip || '';
+    document.getElementById('edit_user_username').value = user.username || '';
     document.getElementById('edit_user_email').value = user.email || '';
     document.getElementById('edit_user_role').value = user.role || 'user';
     document.getElementById('modalEditUser').classList.remove('hidden');
