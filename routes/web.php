@@ -9,44 +9,50 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 
 /*
 |--------------------------------------------------------------------------
-| Public Routes (Halaman Web Pengunjung)
+| Protected System Routes (Wajib Login User / Admin Sebelum Masuk Sistem)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/fasilitas', [HomeController::class, 'fasilitas'])->name('fasilitas');
-Route::get('/inventaris', [HomeController::class, 'fasilitas']);
-Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
-Route::get('/riset', [HomeController::class, 'riset'])->name('riset');
-Route::get('/laboratorium', [HomeController::class, 'laboratorium'])->name('laboratorium');
-Route::get('/aktifitas', [HomeController::class, 'aktifitas'])->name('aktifitas');
-Route::get('/komunitas', [HomeController::class, 'komunitas'])->name('komunitas');
+Route::middleware('auth')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/fasilitas', [HomeController::class, 'fasilitas'])->name('fasilitas');
+    Route::get('/inventaris', [HomeController::class, 'fasilitas']);
+    Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
+    Route::get('/riset', [HomeController::class, 'riset'])->name('riset');
+    Route::get('/laboratorium', [HomeController::class, 'laboratorium'])->name('laboratorium');
+    Route::get('/aktifitas', [HomeController::class, 'aktifitas'])->name('aktifitas');
 
-// Forum Komunitas: Post Thread & Vote
-Route::post('/komunitas/thread', [HomeController::class, 'storeThread'])->name('komunitas.store');
-Route::post('/komunitas/thread/{thread}/vote', [HomeController::class, 'voteThread'])->name('komunitas.vote');
+    // Forum Komunitas & Pengaturan Akun
+    Route::get('/komunitas', [HomeController::class, 'komunitas'])->name('komunitas');
+    Route::post('/komunitas/thread', [HomeController::class, 'storeThread'])->name('komunitas.store');
+    Route::post('/komunitas/thread/{thread}/vote', [HomeController::class, 'voteThread'])->name('komunitas.vote');
+    Route::post('/komunitas/thread/{thread}/comment', [HomeController::class, 'storeComment'])->name('komunitas.comment');
 
-// Formulir Peminjaman Alat/Lab (Akses Publik / User)
-Route::post('/peminjaman', [HomeController::class, 'storePeminjaman'])->name('peminjaman.store');
-Route::get('/api/cek-ketersediaan-lab', [HomeController::class, 'cekKetersediaanLab'])->name('peminjaman.cekKetersediaan');
+    Route::get('/pengaturan-akun', [AuthController::class, 'showProfile'])->name('profile.edit');
+    Route::patch('/pengaturan-akun', [AuthController::class, 'updateProfile'])->name('profile.update');
 
-// API & Peminjaman Ruang Laboratorium Khusus (Anti-Bentrok & Kalender Ketersediaan Real-Time)
-Route::get('/api/lab/rooms', [PeminjamanLabController::class, 'getRooms'])->name('lab.rooms');
-Route::get('/api/lab/calendar-status', [PeminjamanLabController::class, 'getCalendarStatus'])->name('lab.calendarStatus');
-Route::get('/api/lab/day-slots', [PeminjamanLabController::class, 'getDaySlots'])->name('lab.daySlots');
-Route::post('/api/lab/check-conflict', [PeminjamanLabController::class, 'checkConflict'])->name('lab.checkConflict');
-Route::post('/peminjaman-lab', [PeminjamanLabController::class, 'storeBooking'])->name('lab.booking.store');
+    // Formulir Peminjaman Alat/Lab
+    Route::post('/peminjaman', [HomeController::class, 'storePeminjaman'])->name('peminjaman.store');
+    Route::get('/api/cek-ketersediaan-lab', [HomeController::class, 'cekKetersediaanLab'])->name('peminjaman.cekKetersediaan');
 
-// Registrasi Event / Workshop
-Route::post('/events/{event}/daftar', [HomeController::class, 'storeEventRegistration'])->name('events.register');
+    // API & Peminjaman Ruang Laboratorium Khusus (Anti-Bentrok & Kalender Ketersediaan Real-Time)
+    Route::get('/api/lab/rooms', [PeminjamanLabController::class, 'getRooms'])->name('lab.rooms');
+    Route::get('/api/lab/calendar-status', [PeminjamanLabController::class, 'getCalendarStatus'])->name('lab.calendarStatus');
+    Route::get('/api/lab/day-slots', [PeminjamanLabController::class, 'getDaySlots'])->name('lab.daySlots');
+    Route::post('/api/lab/check-conflict', [PeminjamanLabController::class, 'checkConflict'])->name('lab.checkConflict');
+    Route::post('/peminjaman-lab', [PeminjamanLabController::class, 'storeBooking'])->name('lab.booking.store');
 
-// Halaman Detail Berita & Pengumuman
-Route::get('/berita/{slug}', [HomeController::class, 'detailBerita'])->name('berita.detail');
+    // Registrasi Event / Workshop
+    Route::post('/events/{event}/daftar', [HomeController::class, 'storeEventRegistration'])->name('events.register');
 
-// Halaman Modul Praktikum Dinamis & Secure View-Only Reader
-Route::get('/modul-praktikum', [ModulPraktikumController::class, 'index'])->name('modul.index');
-Route::get('/api/praktikum/{mataKuliah}/modul', [ModulPraktikumController::class, 'getModulByMataKuliah'])->name('modul.api.list');
-Route::get('/api/modul/{modul}/stream', [ModulPraktikumController::class, 'streamSecure'])->name('modul.stream');
+    // Halaman Detail Berita & Pengumuman
+    Route::get('/berita/{slug}', [HomeController::class, 'detailBerita'])->name('berita.detail');
+
+    // Halaman Modul Praktikum Dinamis & Secure View-Only Reader
+    Route::get('/modul-praktikum', [ModulPraktikumController::class, 'index'])->name('modul.index');
+    Route::get('/api/praktikum/{mataKuliah}/modul', [ModulPraktikumController::class, 'getModulByMataKuliah'])->name('modul.api.list');
+    Route::get('/api/modul/{modul}/stream', [ModulPraktikumController::class, 'streamSecure'])->name('modul.stream');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -109,6 +115,8 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
 
     // Modul Khusus Super Admin (Akses: Superadmin Only)
     Route::middleware('role:superadmin')->group(function () {
+        Route::patch('/fasilitas/{fasilitas}/toggle-pinjam', [AdminDashboardController::class, 'togglePinjamFasilitas'])->name('fasilitas.togglePinjam');
+
         Route::get('/events', [AdminDashboardController::class, 'events'])->name('events');
         Route::post('/events', [AdminDashboardController::class, 'storeEvent'])->name('events.store');
         Route::patch('/events/{event}', [AdminDashboardController::class, 'updateEvent'])->name('events.update');

@@ -448,11 +448,16 @@ class AdminDashboardController extends Controller
             $fotoPath = $request->file('foto')->store('fasilitas', 'public');
         }
 
+        $bisaDipinjam = Auth::user()?->role === 'superadmin'
+            ? $request->boolean('bisa_dipinjam', true)
+            : true;
+
         Fasilitas::create([
             'judul'               => $validated['judul'],
             'slug'                => $slug,
             'kategori'            => $validated['kategori'],
             'status_ketersediaan' => $validated['status_ketersediaan'],
+            'bisa_dipinjam'       => $bisaDipinjam,
             'deskripsi_singkat'   => $validated['deskripsi_singkat'],
             'sasaran'             => $validated['sasaran'],
             'cakupan'             => $cakupan,
@@ -489,10 +494,15 @@ class AdminDashboardController extends Controller
             $fasilitas->foto_path = $request->file('foto')->store('fasilitas', 'public');
         }
 
+        $bisaDipinjam = Auth::user()?->role === 'superadmin'
+            ? $request->boolean('bisa_dipinjam', false)
+            : $fasilitas->bisa_dipinjam;
+
         $fasilitas->update([
             'judul'               => $validated['judul'],
             'kategori'            => $validated['kategori'],
             'status_ketersediaan' => $validated['status_ketersediaan'],
+            'bisa_dipinjam'       => $bisaDipinjam,
             'deskripsi_singkat'   => $validated['deskripsi_singkat'],
             'sasaran'             => $validated['sasaran'],
             'cakupan'             => $cakupan,
@@ -500,6 +510,28 @@ class AdminDashboardController extends Controller
         ]);
 
         return back()->with('success', 'Fasilitas berhasil diperbarui.');
+    }
+
+    /**
+     * Toggle ON/OFF status apakah barang fasilitas boleh dipinjam (Khusus Superadmin).
+     */
+    public function togglePinjamFasilitas(Request $request, Fasilitas $fasilitas)
+    {
+        $fasilitas->bisa_dipinjam = !$fasilitas->bisa_dipinjam;
+        $fasilitas->save();
+
+        $label = $fasilitas->bisa_dipinjam ? 'Bisa Dipinjam (ON)' : 'Tidak Bisa Dipinjam (OFF)';
+        $message = "Status peminjaman \"{$fasilitas->judul}\" diubah menjadi {$label}.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status'        => 'success',
+                'bisa_dipinjam' => $fasilitas->bisa_dipinjam,
+                'message'       => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function destroyFasilitas(Fasilitas $fasilitas): RedirectResponse

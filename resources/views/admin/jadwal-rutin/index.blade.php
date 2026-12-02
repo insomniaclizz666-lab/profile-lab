@@ -109,20 +109,20 @@
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Preset Jam Cepat</label>
                     <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="setJamPreset('07:30', '09:00')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition">
-                            Kelas Pagi (07:30–09:00)
+                        <button type="button" onclick="setJamPreset('07:00', '09:30')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition">
+                            Pagi (07:00–09:30)
                         </button>
-                        <button type="button" onclick="setJamPreset('08:00', '10:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
-                            Sesi 1 (08:00–10:30)
+                        <button type="button" onclick="setJamPreset('09:30', '12:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+                            Pagi–Siang (09:30–12:00)
                         </button>
-                        <button type="button" onclick="setJamPreset('10:30', '13:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
-                            Sesi 2 (10:30–13:00)
+                        <button type="button" onclick="setJamPreset('12:35', '15:05')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+                            Siang (12:35–15:05)
                         </button>
-                        <button type="button" onclick="setJamPreset('13:00', '15:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
-                            Sesi 3 (13:00–15:30)
+                        <button type="button" onclick="setJamPreset('15:05', '17:35')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+                            Sore (15:05–17:35)
                         </button>
-                        <button type="button" onclick="setJamPreset('15:30', '17:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
-                            Sesi 4 (15:30–17:30)
+                        <button type="button" onclick="setJamPreset('07:00', '17:35')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-semibold transition">
+                            Weekend Full (07:00–17:35)
                         </button>
                     </div>
                 </div>

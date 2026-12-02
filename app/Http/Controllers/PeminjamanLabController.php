@@ -17,51 +17,65 @@ use App\Models\JadwalRutinLab;
 class PeminjamanLabController extends Controller
 {
     /**
-     * Jam operasional laboratorium (07:30 - 21:00 WIB)
+     * Jam operasional laboratorium (07:00 - 17:35 WIB)
      */
-    const JAM_OPERASIONAL_BUKA  = '07:30:00';
-    const JAM_OPERASIONAL_TUTUP = '21:00:00';
+    const JAM_OPERASIONAL_BUKA  = '07:00:00';
+    const JAM_OPERASIONAL_TUTUP = '17:35:00';
 
     /**
-     * Definisi Sesi Standar Laboratorium Sistem Informasi
+     * Definisi 4 Sesi Standar Hari Kerja (Senin - Jumat)
      */
     const SESI_STANDAR = [
         'sesi_1' => [
             'id'    => 'sesi_1',
-            'label' => 'Sesi 1: Pagi Awal',
-            'jam'   => '08:00 - 10:30 WIB',
-            'start' => '08:00:00',
-            'end'   => '10:30:00',
+            'label' => 'Sesi 1: Pagi',
+            'jam'   => '07:00 - 09:30 WIB',
+            'start' => '07:00:00',
+            'end'   => '09:30:00',
         ],
         'sesi_2' => [
             'id'    => 'sesi_2',
-            'label' => 'Sesi 2: Pagi Akhir',
-            'jam'   => '10:30 - 13:00 WIB',
-            'start' => '10:30:00',
-            'end'   => '13:00:00',
+            'label' => 'Sesi 2: Pagi ke Siang',
+            'jam'   => '09:30 - 12:00 WIB',
+            'start' => '09:30:00',
+            'end'   => '12:00:00',
         ],
         'sesi_3' => [
             'id'    => 'sesi_3',
             'label' => 'Sesi 3: Siang',
-            'jam'   => '13:00 - 15:30 WIB',
-            'start' => '13:00:00',
-            'end'   => '15:30:00',
+            'jam'   => '12:35 - 15:05 WIB',
+            'start' => '12:35:00',
+            'end'   => '15:05:00',
         ],
         'sesi_4' => [
             'id'    => 'sesi_4',
             'label' => 'Sesi 4: Sore',
-            'jam'   => '15:30 - 17:30 WIB',
-            'start' => '15:30:00',
-            'end'   => '17:30:00',
-        ],
-        'sesi_5' => [
-            'id'    => 'sesi_5',
-            'label' => 'Sesi 5: Malam / Riset Mandiri',
-            'jam'   => '18:30 - 21:00 WIB',
-            'start' => '18:30:00',
-            'end'   => '21:00:00',
+            'jam'   => '15:05 - 17:35 WIB',
+            'start' => '15:05:00',
+            'end'   => '17:35:00',
         ],
     ];
+
+    /**
+     * Definisi Sesi Akhir Pekan (Sabtu & Minggu): 1 Hari Penuh
+     */
+    const SESI_WEEKEND = [
+        'sesi_weekend' => [
+            'id'    => 'sesi_weekend',
+            'label' => 'Sesi Weekend: Full Day (1 Hari Penuh)',
+            'jam'   => '07:00 - 17:35 WIB',
+            'start' => '07:00:00',
+            'end'   => '17:35:00',
+        ],
+    ];
+
+    /**
+     * Mengembalikan daftar sesi berdasarkan tipe hari (Weekday: 4 sesi, Weekend: 1 sesi penuh).
+     */
+    private function getSessionsForDate(Carbon $tanggal): array
+    {
+        return $tanggal->isWeekend() ? self::SESI_WEEKEND : self::SESI_STANDAR;
+    }
 
     /**
      * Mengambil daftar ruang lab yang aktif beserta spesifikasi.
@@ -139,19 +153,7 @@ class PeminjamanLabController extends Controller
         while ($current->lte($endDate)) {
             $dateStr = $current->toDateString();
             $hari    = $daysMap[$current->dayOfWeek];
-
-            // Cek Hari Minggu (Tutup)
-            if ($current->dayOfWeek === 0) {
-                $matrix[$dateStr] = [
-                    'status'    => 'closed',
-                    'color'     => 'slate',
-                    'badge'     => 'Tutup',
-                    'keterangan'=> 'Laboratorium Tutup pada Hari Minggu',
-                    'count'     => 0,
-                ];
-                $current->addDay();
-                continue;
-            }
+            $isWeekend = $current->isWeekend();
 
             // Cek Blackout Dates (Libur / Maintenance)
             $isBlackout = $blackouts->first(function ($b) use ($dateStr) {
@@ -170,25 +172,27 @@ class PeminjamanLabController extends Controller
                 continue;
             }
 
-            // Hitung okupansi sesi pada hari ini
-            $hariPraktikum = $praktikums->get($hari, collect());
-            $hariRutins    = $jadwalRutins->get($hari, collect());
-            $hariBookings  = $bookings->get($dateStr, collect());
+            // Hitung okupansi sesi pada hari ini (Weekday: 4 sesi, Weekend: 1 sesi Full Day)
+            $hariPraktikum  = $praktikums->get($hari, collect());
+            $hariRutins     = $jadwalRutins->get($hari, collect());
+            $hariBookings   = $bookings->get($dateStr, collect());
+            $sessionsForDay = $this->getSessionsForDate($current);
+            $totalSessions  = count($sessionsForDay);
 
             $totalAgendas = $hariPraktikum->count() + $hariRutins->count() + $hariBookings->count();
 
-            // Evaluasi status 5 sesi standar
+            // Evaluasi status sesi pada hari berjalan
             $terisiCount = 0;
             $hasBooking  = $hariBookings->count() > 0;
             $hasApproved = $hariBookings->contains(fn($b) => $b->status === 'Approved');
 
-            foreach (self::SESI_STANDAR as $sesi) {
+            foreach ($sessionsForDay as $sesi) {
                 $bentrok = false;
 
                 // Cek irisan kuliah
                 foreach ($hariPraktikum as $mk) {
-                    $mkStart = $mk->jam_mulai ? substr($mk->jam_mulai, 0, 8) : '08:00:00';
-                    $mkEnd   = $mk->jam_selesai ? substr($mk->jam_selesai, 0, 8) : '10:30:00';
+                    $mkStart = $mk->jam_mulai ? substr($mk->jam_mulai, 0, 8) : '07:00:00';
+                    $mkEnd   = $mk->jam_selesai ? substr($mk->jam_selesai, 0, 8) : '09:30:00';
                     if ($sesi['start'] < $mkEnd && $sesi['end'] > $mkStart) {
                         $bentrok = true;
                         break;
@@ -228,14 +232,14 @@ class PeminjamanLabController extends Controller
                 $matrix[$dateStr] = [
                     'status'      => 'available',
                     'color'       => 'emerald',
-                    'badge'       => 'Tersedia Penuh',
-                    'keterangan'  => 'Semua slot waktu dapat dipinjam',
+                    'badge'       => $isWeekend ? 'Tersedia (1 Hari Full)' : 'Tersedia Penuh',
+                    'keterangan'  => $isWeekend ? 'Weekend: tersedia 1 sesi penuh (07:00 - 17:35 WIB)' : 'Semua slot waktu (4 sesi) dapat dipinjam',
                     'count'       => 0,
                     'has_booking' => false,
                 ];
             } elseif ($hasBooking) {
                 $statusText = $hasApproved ? 'Disetujui' : 'Menunggu Review';
-                if ($terisiCount >= 5) {
+                if ($terisiCount >= $totalSessions) {
                     $matrix[$dateStr] = [
                         'status'      => 'full',
                         'color'       => 'rose',
@@ -249,17 +253,17 @@ class PeminjamanLabController extends Controller
                         'status'      => 'partial',
                         'color'       => 'amber',
                         'badge'       => 'Lagi Dibooking',
-                        'keterangan'  => ($terisiCount) . ' sesi terisi (' . $hariBookings->count() . ' booking ' . $statusText . ')',
+                        'keterangan'  => ($terisiCount) . ' dari ' . $totalSessions . ' sesi terisi (' . $hariBookings->count() . ' booking ' . $statusText . ')',
                         'count'       => $totalAgendas,
                         'has_booking' => true,
                     ];
                 }
-            } elseif ($terisiCount >= 5) {
+            } elseif ($terisiCount >= $totalSessions) {
                 $matrix[$dateStr] = [
                     'status'      => 'full',
                     'color'       => 'rose',
-                    'badge'       => 'Penuh (Kuliah)',
-                    'keterangan'  => 'Seluruh sesi waktu terisi perkuliahan praktikum',
+                    'badge'       => $isWeekend ? 'Penuh (Weekend)' : 'Penuh (Kuliah)',
+                    'keterangan'  => 'Seluruh sesi waktu terisi agenda / perkuliahan',
                     'count'       => $totalAgendas,
                     'has_booking' => false,
                 ];
@@ -268,7 +272,7 @@ class PeminjamanLabController extends Controller
                     'status'      => 'partial',
                     'color'       => 'amber',
                     'badge'       => 'Sebagian Kuliah',
-                    'keterangan'  => ($terisiCount) . ' dari 5 sesi terpakai praktikum',
+                    'keterangan'  => ($terisiCount) . ' dari ' . $totalSessions . ' sesi terpakai praktikum',
                     'count'       => $totalAgendas,
                     'has_booking' => false,
                 ];
@@ -364,8 +368,8 @@ class PeminjamanLabController extends Controller
         }
 
         foreach ($praktikums as $mk) {
-            $mkStart = substr($mk->jam_mulai ?? '08:00', 0, 5);
-            $mkEnd   = substr($mk->jam_selesai ?? '10:30', 0, 5);
+            $mkStart = substr($mk->jam_mulai ?? '07:00', 0, 5);
+            $mkEnd   = substr($mk->jam_selesai ?? '09:30', 0, 5);
             $agendas[] = [
                 'tipe'       => 'Perkuliahan Praktikum',
                 'judul'      => $mk->nama . ' (Kelas ' . ($mk->kelas ?? 'A') . ')',
@@ -404,9 +408,10 @@ class PeminjamanLabController extends Controller
             ];
         }
 
-        // 4. Hitung Ketersediaan 5 Sesi Standar
+        // 4. Hitung Ketersediaan Sesi (Weekday: 4 sesi, Weekend: 1 sesi Full Day)
         $sesiList = [];
-        foreach (self::SESI_STANDAR as $sesiKey => $sesi) {
+        $sessionsForDay = $this->getSessionsForDate($tanggal);
+        foreach ($sessionsForDay as $sesiKey => $sesi) {
             $isAvailable = true;
             $isBooked    = false;
             $clashWith   = null;
@@ -417,8 +422,8 @@ class PeminjamanLabController extends Controller
             } else {
                 // Cek kuliah
                 foreach ($praktikums as $mk) {
-                    $mkStart = $mk->jam_mulai ? substr($mk->jam_mulai, 0, 8) : '08:00:00';
-                    $mkEnd   = $mk->jam_selesai ? substr($mk->jam_selesai, 0, 8) : '10:30:00';
+                    $mkStart = $mk->jam_mulai ? substr($mk->jam_mulai, 0, 8) : '07:00:00';
+                    $mkEnd   = $mk->jam_selesai ? substr($mk->jam_selesai, 0, 8) : '09:30:00';
                     if ($sesi['start'] < $mkEnd && $sesi['end'] > $mkStart) {
                         $isAvailable = false;
                         $clashWith   = "Praktikum: {$mk->nama}";
@@ -472,7 +477,8 @@ class PeminjamanLabController extends Controller
             'ruang'             => $ruang,
             'tanggal'           => $tanggal->toDateString(),
             'tanggal_formatted' => $tanggalFormatted,
-            'is_sunday'         => $tanggal->dayOfWeek === 0,
+            'is_sunday'         => false,
+            'is_weekend'        => $tanggal->isWeekend(),
             'is_blackout'       => (bool) $blackout,
             'blackout_reason'   => $blackout?->keterangan,
             'agendas'           => $agendas,
@@ -509,12 +515,6 @@ class PeminjamanLabController extends Controller
         }
 
         $tanggal = Carbon::parse($tanggalStr);
-        if ($tanggal->dayOfWeek === 0) {
-            return response()->json([
-                'available' => false,
-                'message'   => 'Laboratorium tutup pada hari Minggu.',
-            ]);
-        }
 
         $daysMap = [0 => 'Minggu', 1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'];
         $hari = $daysMap[$tanggal->dayOfWeek];

@@ -13,6 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'role', // superadmin, admin, user
@@ -62,5 +63,10 @@ class User extends Authenticatable
     public function threads()
     {
         return $this->hasMany(Thread::class);
+    }
+
+    public function threadComments()
+    {
+        return $this->hasMany(ThreadComment::class, 'user_id');
     }
 }

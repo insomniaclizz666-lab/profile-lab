@@ -175,68 +175,164 @@ class HomeController extends Controller
     }
 
     /**
-     * Menampilkan forum komunitas laboratorium.
+     * Menampilkan forum komunitas laboratorium (urut diskusi terbaru + komentar bersarang + top kontributor dinamis).
      */
     public function komunitas(): View
     {
-        $dbThreads = Thread::with(['user', 'tags'])->withCount('votes')->latest()->get();
+        $dbThreads = Thread::with([
+                'user',
+                'tags',
+                'comments.user',
+                'comments.replies',
+            ])
+            ->withCount(['likes', 'allComments'])
+            ->latest()
+            ->get();
 
-        if ($dbThreads->isNotEmpty()) {
-            $threads = $dbThreads->map(function ($t) {
+        $likedThreadIds = Auth::check()
+            ? ThreadVote::where('user_id', Auth::id())->where('tipe', 'up')->pluck('thread_id')->toArray()
+            : [];
+
+        $threads = $dbThreads->map(function ($t) use ($likedThreadIds) {
+            $authorName = $t->user?->name ?? $t->author_nama ?? 'Mahasiswa SI';
+            $authorUsername = $t->user?->username;
+            $authorRole = $t->author_role ?? ($t->user?->role === 'superadmin' ? 'Superadmin' : ($t->user?->role === 'admin' ? 'Laboran' : 'Mahasiswa'));
+
+            $rawAvatar = $t->user?->avatar ?? $t->author_avatar_path;
+            $avatarUrl = $rawAvatar
+                ? (str_starts_with($rawAvatar, 'http') ? $rawAvatar : asset('storage/' . $rawAvatar))
+                : 'https://ui-avatars.com/api/?name=' . urlencode($authorName) . '&background=172B4D&color=F4E6C1';
+
+            $imageUrl = $t->image_path
+                ? (str_starts_with($t->image_path, 'http') ? $t->image_path : asset('storage/' . $t->image_path))
+                : null;
+
+            return [
+                'id'              => $t->id,
+                'title'           => $t->judul,
+                'slug'            => $t->slug,
+                'body'            => $t->body,
+                'image_url'       => $imageUrl,
+                'author'          => [
+                    'name'     => $authorName,
+                    'username' => $authorUsername,
+                    'role'     => $authorRole,
+                    'avatar'   => $avatarUrl,
+                ],
+                'created_at'      => $t->created_at ? $t->created_at->toDateTimeString() : now()->toDateTimeString(),
+                'time_relative'   => $t->created_at ? $t->created_at->diffForHumans() : 'Baru saja',
+                'likes_count'     => $t->likes_count ?? 0,
+                'is_liked'        => in_array($t->id, $likedThreadIds),
+                'replies_count'   => $t->all_comments_count ?? 0,
+                'views_count'     => $t->views_count ?? 0,
+                'is_solved'       => (bool) $t->is_solved,
+                'category'        => $t->kategori ?? 'Lainnya',
+                'tags'            => $t->tags->pluck('tag')->toArray(),
+                'comments'        => $t->comments->map(fn ($c) => $this->formatThreadComment($c))->toArray(),
+                'code_snippet'    => $t->code_content ? [
+                    'language' => $t->code_language ?? 'php',
+                    'code'     => $t->code_content,
+                ] : null,
+            ];
+        })->toArray();
+
+        // Hitung Top Kontributor dinamis berdasarkan jumlah diskusi & jumlah komentar/jawaban terbanyak
+        $topContributors = \App\Models\User::withCount(['threads', 'threadComments'])
+            ->get()
+            ->filter(fn ($u) => ($u->threads_count + $u->thread_comments_count) > 0)
+            ->sortByDesc(function ($u) {
+                return ($u->threads_count * 10) + ($u->thread_comments_count * 10);
+            })
+            ->values()
+            ->take(5)
+            ->map(function ($u, $idx) {
+                $totalPoints = ($u->threads_count * 10) + ($u->thread_comments_count * 10);
+                $avatarUrl = $u->avatar
+                    ? (str_starts_with($u->avatar, 'http') ? $u->avatar : asset('storage/' . $u->avatar))
+                    : 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=172B4D&color=F4E6C1';
+
                 return [
-                    'id'            => $t->id,
-                    'title'         => $t->judul,
-                    'slug'          => $t->slug,
-                    'body'          => $t->body,
-                    'author'        => [
-                        'name'   => $t->author_nama ?? ($t->user?->name ?? 'Anonim SI'),
-                        'role'   => $t->author_role ?? ($t->user?->role === 'superadmin' ? 'Admin Lab' : 'Mahasiswa'),
-                        'avatar' => $t->author_avatar_path ?? 'https://ui-avatars.com/api/?name=' . urlencode($t->author_nama ?? 'User') . '&background=1e3a8a&color=fff',
-                    ],
-                    'created_at'    => $t->created_at ? $t->created_at->toDateTimeString() : now()->toDateTimeString(),
-                    'time_relative' => $t->created_at ? $t->created_at->diffForHumans() : 'Baru saja',
-                    'votes_count'   => $t->votes_count,
-                    'replies_count' => 0,
-                    'views_count'   => $t->views_count,
-                    'is_solved'     => (bool) $t->is_solved,
-                    'category'      => $t->kategori ?? 'Lainnya',
-                    'tags'          => $t->tags->pluck('tag')->toArray(),
-                    'code_snippet'  => $t->code_content ? [
-                        'language' => $t->code_language ?? 'php',
-                        'code'     => $t->code_content,
-                    ] : null,
+                    'rank'           => $idx + 1,
+                    'name'           => $u->name,
+                    'username'       => $u->username,
+                    'role'           => $u->role === 'superadmin' ? 'Superadmin' : ($u->role === 'admin' ? 'Laboran' : 'Mahasiswa'),
+                    'avatar'         => $avatarUrl,
+                    'threads_count'  => $u->threads_count,
+                    'comments_count' => $u->thread_comments_count,
+                    'points'         => $totalPoints,
                 ];
-            })->toArray();
-        } else {
-            $threads = null;
-        }
+            })
+            ->toArray();
 
-        return view('pages.komunitas', compact('threads'));
+        // Tag / Kategori Populer dinamis dari diskusi
+        $popularTags = $dbThreads->groupBy('kategori')
+            ->map(fn ($group, $cat) => ['name' => $cat ?: 'Lainnya', 'count' => $group->count()])
+            ->sortByDesc('count')
+            ->values()
+            ->take(8)
+            ->toArray();
+
+        return view('pages.komunitas', compact('threads', 'topContributors', 'popularTags'));
     }
 
     /**
-     * Membuat topik diskusi baru di forum komunitas.
-     * Menerima field: judul (atau title), kategori (atau category), body, code_language, code_content, tags
+     * Format komentar beserta balasan bersarang untuk tampilan forum komunitas.
+     */
+    private function formatThreadComment(\App\Models\ThreadComment $comment): array
+    {
+        $authorName = $comment->user?->name ?? $comment->author_nama ?? 'Mahasiswa SI';
+        $authorUsername = $comment->user?->username;
+        $authorRole = $comment->author_role ?? ($comment->user?->role === 'superadmin' ? 'Superadmin' : ($comment->user?->role === 'admin' ? 'Laboran' : 'Mahasiswa'));
+        $rawAvatar = $comment->user?->avatar;
+        $avatarUrl = $rawAvatar
+            ? (str_starts_with($rawAvatar, 'http') ? $rawAvatar : asset('storage/' . $rawAvatar))
+            : 'https://ui-avatars.com/api/?name=' . urlencode($authorName) . '&background=172B4D&color=F4E6C1';
+
+        return [
+            'id'              => $comment->id,
+            'parent_id'       => $comment->parent_id,
+            'thread_id'       => $comment->thread_id,
+            'author_nama'     => $authorName,
+            'author_username' => $authorUsername,
+            'author_role'     => $authorRole,
+            'author_avatar'   => $avatarUrl,
+            'body'            => $comment->body,
+            'time_relative'   => $comment->created_at ? $comment->created_at->diffForHumans() : 'Baru saja',
+            'replies'         => $comment->replies
+                ? $comment->replies->map(fn ($r) => $this->formatThreadComment($r))->toArray()
+                : [],
+        ];
+    }
+
+    /**
+     * Membuat topik diskusi baru di forum komunitas (mendukung unggah gambar opsional).
      */
     public function storeThread(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'judul'         => 'nullable|string|max:255',
-            'title'         => 'nullable|string|max:255',  // alias dari form
+            'title'         => 'nullable|string|max:255',
             'kategori'      => 'nullable|string|max:50',
-            'category'      => 'nullable|string|max:50',   // alias dari form
-            'body'          => 'required|string',
+            'category'      => 'nullable|string|max:50',
+            'body'          => 'required|string|min:3',
+            'gambar'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'code_language' => 'nullable|string|max:30',
             'code_content'  => 'nullable|string',
             'tags'          => 'nullable|string',
         ]);
 
-        // Normalisasi nama field (form kirim 'title'/'category', DB pakai 'judul'/'kategori')
         $judul    = $validated['judul']    ?? $validated['title']    ?? 'Tanpa Judul';
         $kategori = $validated['kategori'] ?? $validated['category'] ?? 'Lainnya';
 
-        if (empty($judul)) {
+        if (empty(trim($judul))) {
             return back()->withErrors(['judul' => 'Judul diskusi wajib diisi.'])->withInput();
+        }
+
+        $imagePath = null;
+        if ($request->hasFile('gambar')) {
+            $file = $request->file('gambar');
+            $filename = 'thread_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+            $imagePath = $file->storeAs('komunitas_images', $filename, 'public');
         }
 
         $user = Auth::user();
@@ -250,6 +346,7 @@ class HomeController extends Controller
             'judul'              => $judul,
             'slug'               => $slug,
             'body'               => $validated['body'],
+            'image_path'         => $imagePath,
             'kategori'           => $kategori,
             'code_language'      => $validated['code_language'] ?? null,
             'code_content'       => $validated['code_content'] ?? null,
@@ -274,18 +371,18 @@ class HomeController extends Controller
     }
 
     /**
-     * Memproses voting upvote / downvote thread.
+     * Memproses toggle Like diskusi oleh user yang sedang login.
      */
     public function voteThread(Request $request, Thread $thread)
     {
-        $validated = $request->validate([
-            'type' => 'required|in:up,down',
-        ]);
+        $type = $request->input('type', 'up');
+        if (!in_array($type, ['up', 'down'])) {
+            $type = 'up';
+        }
 
         $ip = $request->ip();
         $userId = Auth::id();
 
-        // Cari apakah IP/User sudah pernah vote
         $existingVote = ThreadVote::where('thread_id', $thread->id)
             ->where(function ($q) use ($ip, $userId) {
                 if ($userId) {
@@ -296,34 +393,88 @@ class HomeController extends Controller
             })
             ->first();
 
+        $isLiked = false;
         if ($existingVote) {
-            if ($existingVote->tipe === $validated['type']) {
-                $existingVote->delete(); // batalkan vote
-                $status = 'unvoted';
+            if ($existingVote->tipe === $type) {
+                $existingVote->delete();
+                $status = 'unliked';
+                $isLiked = false;
             } else {
-                $existingVote->update(['tipe' => $validated['type']]);
-                $status = 'updated';
+                $existingVote->update(['tipe' => $type]);
+                $status = 'liked';
+                $isLiked = ($type === 'up');
             }
         } else {
             ThreadVote::create([
                 'thread_id' => $thread->id,
                 'user_id'   => $userId,
                 'voter_ip'  => $ip,
-                'tipe'      => $validated['type'],
+                'tipe'      => $type,
             ]);
-            $status = 'voted';
+            $status = 'liked';
+            $isLiked = ($type === 'up');
         }
 
-        $newScore = $thread->score;
+        $likesCount = $thread->likes()->count();
+        $newScore   = $thread->score;
 
         if ($request->wantsJson()) {
             return response()->json([
-                'status'   => $status,
-                'score'    => $newScore,
+                'status'      => $status,
+                'is_liked'    => $isLiked,
+                'likes_count' => $likesCount,
+                'score'       => $newScore,
             ]);
         }
 
-        return back()->with('success', 'Vote Anda berhasil dicatat.');
+        return back()->with('success', $isLiked ? 'Anda menyukai diskusi ini.' : 'Like dibatalkan.');
+    }
+
+    /**
+     * Menambahkan komentar atau balasan komentar pada diskusi.
+     */
+    public function storeComment(Request $request, Thread $thread)
+    {
+        $validated = $request->validate([
+            'body'      => 'required|string|max:2000',
+            'parent_id' => 'nullable|integer|exists:thread_comments,id',
+        ]);
+
+        $parentId = $validated['parent_id'] ?? null;
+        if ($parentId) {
+            $parentComment = \App\Models\ThreadComment::where('id', $parentId)
+                ->where('thread_id', $thread->id)
+                ->first();
+            if (!$parentComment) {
+                if ($request->wantsJson()) {
+                    return response()->json(['status' => 'error', 'message' => 'Komentar induk tidak ditemukan pada diskusi ini.'], 422);
+                }
+                return back()->withErrors(['body' => 'Komentar induk tidak valid.']);
+            }
+        }
+
+        $user = Auth::user();
+        $comment = \App\Models\ThreadComment::create([
+            'thread_id'   => $thread->id,
+            'user_id'     => $user?->id,
+            'parent_id'   => $parentId,
+            'author_nama' => $user?->name ?? 'Mahasiswa SI',
+            'author_role' => $user ? ($user->role === 'superadmin' ? 'Superadmin' : ($user->role === 'admin' ? 'Laboran' : 'Mahasiswa')) : 'Mahasiswa',
+            'body'        => $validated['body'],
+        ]);
+
+        $comment->load('user', 'replies');
+        $formatted = $this->formatThreadComment($comment);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'status'         => 'success',
+                'comment'        => $formatted,
+                'comments_count' => $thread->allComments()->count(),
+            ], 201);
+        }
+
+        return back()->with('success', 'Komentar Anda berhasil dikirim.');
     }
 
     /**
@@ -577,7 +728,19 @@ class HomeController extends Controller
             'ruang_lab_id'    => 'nullable|exists:ruang_lab,id',
         ]);
 
-        $tanggalPinjam = $validated['tanggal_mulai'] ? \Carbon\Carbon::parse($validated['tanggal_mulai']) : now()->addDay();
+        // Cek status ON/OFF peminjaman fasilitas yang ditetapkan Superadmin
+        $nonBorrowable = Fasilitas::where('judul', $validated['nama_alat_ruang'])
+            ->where('bisa_dipinjam', false)
+            ->exists();
+
+        if ($nonBorrowable) {
+            return redirect()->back()->withInput()->with(
+                'error',
+                "Maaf, fasilitas \"{$validated['nama_alat_ruang']}\" saat ini tidak dapat dipinjam (dinonaktifkan oleh Superadmin)."
+            );
+        }
+
+        $tanggalPinjam = !empty($validated['tanggal_mulai']) ? \Carbon\Carbon::parse($validated['tanggal_mulai']) : now()->addDay();
         $sesi = $validated['sesi'] ?? 'Pagi (08:00 - 12:00)';
         $ruangId = $validated['ruang_lab_id'] ?? null;
 

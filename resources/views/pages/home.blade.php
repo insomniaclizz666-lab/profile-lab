@@ -12,7 +12,7 @@
                 src="{{ asset('video_profil.mp4') }}">
             </video>
             <!-- Gradient Overlay: Dark Navy #172B4D di area teks, memudar halus ke kanan -->
-            <div class="absolute inset-0 bg-gradient-to-r from-[#172B4D]/95 via-[#172B4D]/85 to-[#172B4D]/55"></div>
+            <div class="absolute inset-0"></div>
         </div>
 
         <!-- Konten Teks: z-10 agar berada di atas video -->

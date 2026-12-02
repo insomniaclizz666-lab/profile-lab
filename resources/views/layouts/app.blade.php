@@ -49,13 +49,17 @@
     @stack('styles')
 </head>
 <body class="font-sans text-[#2E3D1F] leading-[1.6] bg-[#FAF6EB] antialiased selection:bg-[#F4E6C1] selection:text-[#172B4D]">
-    @include('components.navbar')
+    @unless(request()->routeIs('login', 'register'))
+        @include('components.navbar')
+    @endunless
 
     @yield('content')
 
-    @include('components.footer')
+    @unless(request()->routeIs('login', 'register'))
+        @include('components.footer')
 
-    @include('components.modals-scripts')
+        @include('components.modals-scripts')
+    @endunless
     @stack('scripts')
 </body>
 </html>

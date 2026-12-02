@@ -18,6 +18,7 @@ class Thread extends Model
         'judul',
         'slug',
         'body',
+        'image_path',
         'kategori',
         'code_language',
         'code_content',
@@ -42,6 +43,24 @@ class Thread extends Model
     public function tags()
     {
         return $this->hasMany(ThreadTag::class, 'thread_id');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(ThreadComment::class, 'thread_id')
+            ->whereNull('parent_id')
+            ->with(['user', 'replies'])
+            ->orderBy('created_at', 'asc');
+    }
+
+    public function allComments()
+    {
+        return $this->hasMany(ThreadComment::class, 'thread_id');
+    }
+
+    public function likes()
+    {
+        return $this->hasMany(ThreadVote::class, 'thread_id')->where('tipe', 'up');
     }
 
     public function getUpvotesCountAttribute(): int

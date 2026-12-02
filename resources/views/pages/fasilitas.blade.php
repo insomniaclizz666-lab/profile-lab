@@ -176,16 +176,27 @@
                             @endif
                         </div>
 
-                        <!-- Action Button Pinjam -->
+                        <!-- Action Button Pinjam (tergantung kontrol ON/OFF Superadmin) -->
                         <div class="mt-6 pt-4 border-t border-[#7BA68D]/25">
-                            <button 
-                                type="button" 
-                                onclick="openPeminjamanModalWithItem('{{ $f->judul }}')"
-                                class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[#172B4D] hover:bg-[#0F1E38] text-white transition-all shadow-sm hover:shadow flex items-center justify-center gap-2"
-                            >
-                                <span>Ajukan Peminjaman</span>
-                                <svg class="w-4 h-4 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </button>
+                            @if($f->bisa_dipinjam ?? true)
+                                <button 
+                                    type="button" 
+                                    onclick="openPeminjamanModalWithItem('{{ $f->judul }}')"
+                                    class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[#172B4D] hover:bg-[#0F1E38] text-white transition-all shadow-sm hover:shadow flex items-center justify-center gap-2"
+                                >
+                                    <span>Ajukan Peminjaman</span>
+                                    <svg class="w-4 h-4 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                </button>
+                            @else
+                                <button
+                                    type="button"
+                                    disabled
+                                    class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[#F4E6C1]/70 text-[#2E3D1F]/70 border border-[#7BA68D]/35 cursor-not-allowed flex items-center justify-center gap-2"
+                                >
+                                    <svg class="w-4 h-4 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    <span>Tidak Dapat Dipinjam</span>
+                                </button>
+                            @endif
                         </div>
                     </div>
                 @empty
@@ -390,7 +401,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold">Formulir Peminjaman Lab</h3>
-                        <p id="bookingModalSubtitle" class="text-xs text-[#F4E6C1]/90">Lab A — Sesi 1: 08:00 - 10:30</p>
+                        <p id="bookingModalSubtitle" class="text-xs text-[#F4E6C1]/90">Lab A — Sesi 1: 07:00 - 09:30</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeLabBookingModal()" class="text-[#F4E6C1]/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
@@ -413,7 +424,7 @@
                     <div id="bookingSlotSummary" class="mb-4 p-3 bg-[#F4E6C1]/60 border border-[#7BA68D]/40 rounded-xl">
                         <div class="flex items-center gap-2 text-xs text-[#172B4D] font-semibold">
                             <svg class="w-4 h-4 text-[#F28C28]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span id="bookSlotText">Lab A — Sesi 1 (08:00 - 10:30) — 18 November 2026</span>
+                            <span id="bookSlotText">Lab A — Sesi 1 (07:00 - 09:30) — 18 November 2026</span>
                         </div>
                     </div>
 
@@ -1092,7 +1103,7 @@
             if (data.sesi_list && data.sesi_list.length > 0) {
                 data.sesi_list.forEach(s => {
                     const isPast = new Date(dateStr) < new Date(new Date().toISOString().split('T')[0]);
-                    const canBook = s.is_available && !data.is_sunday && !data.is_blackout && !isPast;
+                    const canBook = s.is_available && !data.is_blackout && !isPast;
 
                     sesiEl.innerHTML += `
                         <div class="flex items-center justify-between p-2 rounded-lg border ${s.is_available ? 'border-[#7BA68D]/50 bg-[#7BA68D]/10' : (s.is_booked ? 'border-[#F28C28]/45 bg-[#F4E6C1]/65' : 'border-[#7BA68D]/30 bg-[#FAF6EB]')}">

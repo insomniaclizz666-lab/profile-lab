@@ -17,12 +17,14 @@ class Fasilitas extends Model
         'sasaran',
         'cakupan',
         'status_ketersediaan',
+        'bisa_dipinjam',
         'urutan',
         'is_active',
     ];
 
     protected $casts = [
         'cakupan' => 'array',
+        'bisa_dipinjam' => 'boolean',
         'is_active' => 'boolean',
     ];
 

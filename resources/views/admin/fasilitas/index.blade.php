@@ -52,20 +52,55 @@
                     @endif
                 </div>
 
-                <div class="mt-5 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
-                    <span class="font-medium text-slate-500">Sasaran: {{ ucfirst($f->sasaran) }}</span>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick='bukaModalEditFasilitas(@json($f))' class="text-xs text-[#1E3A8A] hover:underline font-semibold transition">
-                            Edit
-                        </button>
-                        <span class="text-slate-200">•</span>
-                        <form action="{{ route('admin.fasilitas.destroy', $f->id) }}" method="POST" onsubmit="return confirm('Hapus fasilitas {{ addslashes($f->judul) }}?')" class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-semibold transition">
-                                Hapus
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-3">
+                    <!-- Status On/Off Peminjaman Barang (Superadmin Toggle) -->
+                    @php $isBorrowable = (bool) ($f->bisa_dipinjam ?? true); @endphp
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl {{ $isBorrowable ? 'bg-emerald-50/80 border border-emerald-200/80' : 'bg-rose-50/80 border border-rose-200/80' }}" id="pinjam-box-{{ $f->id }}">
+                        <div class="min-w-0">
+                            <span class="block text-[11px] font-bold {{ $isBorrowable ? 'text-emerald-800' : 'text-rose-800' }}" id="pinjam-label-{{ $f->id }}">
+                                {{ $isBorrowable ? 'Bisa Dipinjam (ON)' : 'Tidak Bisa Dipinjam (OFF)' }}
+                            </span>
+                            <span class="block text-[10px] text-slate-500">
+                                {{ auth()->user()?->role === 'superadmin' ? 'Kontrol On/Off Superadmin' : 'Diatur oleh Superadmin' }}
+                            </span>
+                        </div>
+
+                        @if(auth()->user()?->role === 'superadmin')
+                            <button
+                                type="button"
+                                onclick="togglePinjamFasilitas({{ $f->id }})"
+                                id="pinjam-switch-{{ $f->id }}"
+                                role="switch"
+                                aria-checked="{{ $isBorrowable ? 'true' : 'false' }}"
+                                title="Klik untuk mengubah status peminjaman barang"
+                                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/30 {{ $isBorrowable ? 'bg-emerald-500' : 'bg-slate-300' }}"
+                            >
+                                <span id="pinjam-knob-{{ $f->id }}"
+                                    class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {{ $isBorrowable ? 'translate-x-5' : 'translate-x-0' }}">
+                                </span>
                             </button>
-                        </form>
+                        @else
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $isBorrowable ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
+                                {{ $isBorrowable ? 'ON' : 'OFF' }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span class="font-medium text-slate-500">Sasaran: {{ ucfirst($f->sasaran) }}</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick='bukaModalEditFasilitas(@json($f))' class="text-xs text-[#1E3A8A] hover:underline font-semibold transition">
+                                Edit
+                            </button>
+                            <span class="text-slate-200">•</span>
+                            <form action="{{ route('admin.fasilitas.destroy', $f->id) }}" method="POST" onsubmit="return confirm('Hapus fasilitas {{ addslashes($f->judul) }}?')" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-semibold transition">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -148,6 +183,18 @@
                 <textarea name="cakupan" rows="3" placeholder="Intel Core i7 Gen 13&#10;RAM 32GB DDR5&#10;GPU RTX 4060"
                     class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300"></textarea>
             </div>
+
+            @if(auth()->user()?->role === 'superadmin')
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <label for="tambahBisaDipinjam" class="block text-xs font-bold text-slate-700">Izinkan Peminjaman Barang (ON/OFF)</label>
+                        <p class="text-[11px] text-slate-500">Aktifkan jika barang/fasilitas boleh diajukan peminjaman oleh pengguna.</p>
+                    </div>
+                    <input type="hidden" name="bisa_dipinjam" value="0">
+                    <input type="checkbox" id="tambahBisaDipinjam" name="bisa_dipinjam" value="1" checked
+                        class="w-4 h-4 rounded text-[#1E3A8A] focus:ring-[#1E3A8A] border-slate-300 cursor-pointer">
+                </div>
+            @endif
 
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="document.getElementById('modalTambahFasilitas').classList.add('hidden')"
@@ -239,6 +286,18 @@
                     class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300"></textarea>
             </div>
 
+            @if(auth()->user()?->role === 'superadmin')
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <label for="editFasilitasBisaDipinjam" class="block text-xs font-bold text-slate-700">Izinkan Peminjaman Barang (ON/OFF)</label>
+                        <p class="text-[11px] text-slate-500">Nonaktifkan jika barang hanya untuk penggunaan tetap di laboratorium.</p>
+                    </div>
+                    <input type="hidden" name="bisa_dipinjam" value="0">
+                    <input type="checkbox" id="editFasilitasBisaDipinjam" name="bisa_dipinjam" value="1"
+                        class="w-4 h-4 rounded text-[#1E3A8A] focus:ring-[#1E3A8A] border-slate-300 cursor-pointer">
+                </div>
+            @endif
+
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="document.getElementById('modalEditFasilitas').classList.add('hidden')"
                     class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
@@ -253,6 +312,47 @@
 </div>
 
 <script>
+function togglePinjamFasilitas(id) {
+    const switchBtn = document.getElementById(`pinjam-switch-${id}`);
+    const knob = document.getElementById(`pinjam-knob-${id}`);
+    const box = document.getElementById(`pinjam-box-${id}`);
+    const label = document.getElementById(`pinjam-label-${id}`);
+    if (!switchBtn) return;
+
+    switchBtn.disabled = true;
+
+    fetch(`/admin/fasilitas/${id}/toggle-pinjam`, {
+        method: 'PATCH',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gagal memperbarui status.');
+        const isOn = !!data.bisa_dipinjam;
+
+        switchBtn.setAttribute('aria-checked', isOn ? 'true' : 'false');
+        switchBtn.classList.toggle('bg-emerald-500', isOn);
+        switchBtn.classList.toggle('bg-slate-300', !isOn);
+
+        knob.classList.toggle('translate-x-5', isOn);
+        knob.classList.toggle('translate-x-0', !isOn);
+
+        box.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${isOn ? 'bg-emerald-50/80 border border-emerald-200/80' : 'bg-rose-50/80 border border-rose-200/80'}`;
+        label.className = `block text-[11px] font-bold ${isOn ? 'text-emerald-800' : 'text-rose-800'}`;
+        label.textContent = isOn ? 'Bisa Dipinjam (ON)' : 'Tidak Bisa Dipinjam (OFF)';
+    })
+    .catch((err) => {
+        alert(err.message || 'Terjadi kesalahan saat mengubah status peminjaman.');
+    })
+    .finally(() => {
+        switchBtn.disabled = false;
+    });
+}
+
 function bukaModalEditFasilitas(item) {
     document.getElementById('formEditFasilitas').action = `/admin/fasilitas/${item.id}`;
     document.getElementById('editFasilitasJudul').value = item.judul || '';
@@ -261,6 +361,11 @@ function bukaModalEditFasilitas(item) {
     document.getElementById('editFasilitasSasaran').value = item.sasaran || 'mahasiswa';
     document.getElementById('editFasilitasUrutan').value = item.urutan || 0;
     document.getElementById('editFasilitasDeskripsi').value = item.deskripsi_singkat || '';
+
+    const borrowCheckbox = document.getElementById('editFasilitasBisaDipinjam');
+    if (borrowCheckbox) {
+        borrowCheckbox.checked = item.bisa_dipinjam !== false && item.bisa_dipinjam !== 0;
+    }
 
     if (Array.isArray(item.cakupan)) {
         document.getElementById('editFasilitasCakupan').value = item.cakupan.join('\n');
