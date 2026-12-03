@@ -625,7 +625,7 @@ class AdminDashboardController extends Controller
      */
     public function events(): View
     {
-        $events = Event::with('registrations')->withCount('registrations')->latest()->paginate(15);
+        $events = Event::latest()->paginate(15);
         return view('admin.events.index', compact('events'));
     }
 
@@ -634,7 +634,6 @@ class AdminDashboardController extends Controller
         $validated = $request->validate([
             'judul'       => 'required|string|max:255',
             'kategori'    => 'required|in:Workshop,Praktikum,Sharing Session',
-            'kuota_total' => 'required|integer|min:1',
             'tanggal'     => 'required|date',
             'lokasi'      => 'required|string|max:150',
             'mentor_nama' => 'nullable|string|max:100',
@@ -652,13 +651,13 @@ class AdminDashboardController extends Controller
             'judul'             => $validated['judul'],
             'slug'              => $slug,
             'kategori'          => $validated['kategori'],
-            'kuota_total'       => $validated['kuota_total'],
+            'kuota_total'       => 0,
             'tanggal'           => $validated['tanggal'],
             'lokasi'            => $validated['lokasi'],
             'mentor_nama'       => $validated['mentor_nama'],
             'thumbnail_path'    => $thumbnailPath,
             'status'            => 'Akan Datang',
-            'status_registrasi' => 'Open',
+            'status_registrasi' => 'Closed',
         ]);
 
         return back()->with('success', 'Agenda baru berhasil ditambahkan.');
@@ -667,15 +666,13 @@ class AdminDashboardController extends Controller
     public function updateEvent(Request $request, Event $event): RedirectResponse
     {
         $validated = $request->validate([
-            'judul'             => 'required|string|max:255',
-            'kategori'          => 'required|in:Workshop,Praktikum,Sharing Session',
-            'kuota_total'       => 'required|integer|min:1',
-            'tanggal'           => 'required|date',
-            'lokasi'            => 'required|string|max:150',
-            'mentor_nama'       => 'nullable|string|max:100',
-            'status_registrasi' => 'required|in:Open,Closed',
-            'status'            => 'required|in:Akan Datang,Berlangsung,Selesai',
-            'thumbnail'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'judul'       => 'required|string|max:255',
+            'kategori'    => 'required|in:Workshop,Praktikum,Sharing Session',
+            'tanggal'     => 'required|date',
+            'lokasi'      => 'required|string|max:150',
+            'mentor_nama' => 'nullable|string|max:100',
+            'status'      => 'required|in:Akan Datang,Berlangsung,Selesai',
+            'thumbnail'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
         if ($request->hasFile('thumbnail')) {
@@ -686,25 +683,15 @@ class AdminDashboardController extends Controller
         }
 
         $event->update([
-            'judul'             => $validated['judul'],
-            'kategori'          => $validated['kategori'],
-            'kuota_total'       => $validated['kuota_total'],
-            'tanggal'           => $validated['tanggal'],
-            'lokasi'            => $validated['lokasi'],
-            'mentor_nama'       => $validated['mentor_nama'],
-            'status_registrasi' => $validated['status_registrasi'],
-            'status'            => $validated['status'],
+            'judul'       => $validated['judul'],
+            'kategori'    => $validated['kategori'],
+            'tanggal'     => $validated['tanggal'],
+            'lokasi'      => $validated['lokasi'],
+            'mentor_nama' => $validated['mentor_nama'],
+            'status'      => $validated['status'],
         ]);
 
         return back()->with('success', 'Data agenda event berhasil diperbarui.');
-    }
-
-    public function toggleEventRegistration(Event $event): RedirectResponse
-    {
-        $newStatus = $event->status_registrasi === 'Open' ? 'Closed' : 'Open';
-        $event->update(['status_registrasi' => $newStatus]);
-
-        return back()->with('success', 'Status pendaftaran event diubah menjadi: ' . $newStatus);
     }
 
     public function destroyEvent(Event $event): RedirectResponse
@@ -1217,7 +1204,7 @@ class AdminDashboardController extends Controller
         $peminjamanList = $peminjamanQuery->get();
 
         // 2. Rekap Agenda, Pelatihan & Workshop
-        $eventsQuery = Event::withCount('registrations')->with('registrations')->latest('tanggal');
+        $eventsQuery = Event::latest('tanggal');
         if ($startDate && $endDate) {
             $eventsQuery->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()]);
         }
@@ -1229,7 +1216,6 @@ class AdminDashboardController extends Controller
         // 4. Ringkasan Angka Statistik
         $totalPeminjamanSelesai = $peminjamanList->whereIn('status', ['Disetujui', 'Selesai'])->count();
         $totalEventSelesai      = $eventsList->count();
-        $totalPesertaEvent      = $eventsList->sum('registrations_count');
         $totalPraktikumAktif    = $praktikumList->where('status', 'aktif')->count();
 
         return view('admin.laporan.index', compact(
@@ -1241,7 +1227,6 @@ class AdminDashboardController extends Controller
             'endDate',
             'totalPeminjamanSelesai',
             'totalEventSelesai',
-            'totalPesertaEvent',
             'totalPraktikumAktif'
         ));
     }

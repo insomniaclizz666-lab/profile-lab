@@ -43,9 +43,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/lab/check-conflict', [PeminjamanLabController::class, 'checkConflict'])->name('lab.checkConflict');
     Route::post('/peminjaman-lab', [PeminjamanLabController::class, 'storeBooking'])->name('lab.booking.store');
 
-    // Registrasi Event / Workshop
-    Route::post('/events/{event}/daftar', [HomeController::class, 'storeEventRegistration'])->name('events.register');
-
     // Halaman Detail Berita & Pengumuman
     Route::get('/berita/{slug}', [HomeController::class, 'detailBerita'])->name('berita.detail');
 
@@ -121,7 +118,6 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
         Route::get('/events', [AdminDashboardController::class, 'events'])->name('events');
         Route::post('/events', [AdminDashboardController::class, 'storeEvent'])->name('events.store');
         Route::patch('/events/{event}', [AdminDashboardController::class, 'updateEvent'])->name('events.update');
-        Route::patch('/events/{event}/toggle-reg', [AdminDashboardController::class, 'toggleEventRegistration'])->name('events.toggleReg');
         Route::delete('/events/{event}', [AdminDashboardController::class, 'destroyEvent'])->name('events.destroy');
 
         Route::get('/komunitas', [AdminDashboardController::class, 'komunitas'])->name('komunitas');

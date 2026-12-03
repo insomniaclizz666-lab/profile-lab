@@ -59,8 +59,8 @@
         </div>
     </div>
 
-    <!-- 4 KARTU STATISTIK RINGKASAN (Screen Only) -->
-    <div class="print:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- 3 KARTU STATISTIK RINGKASAN (Screen Only) -->
+    <div class="print:hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
@@ -78,16 +78,6 @@
             <div>
                 <p class="text-xs text-slate-400 font-medium">Agenda & Workshop</p>
                 <p class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{{ $totalEventSelesai }} <span class="text-xs font-normal text-slate-400">kegiatan</span></p>
-            </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            </div>
-            <div>
-                <p class="text-xs text-slate-400 font-medium">Peserta Pelatihan</p>
-                <p class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{{ $totalPesertaEvent }} <span class="text-xs font-normal text-slate-400">mahasiswa</span></p>
             </div>
         </div>
 
@@ -191,7 +181,6 @@
                         <th class="py-3 px-4">Kategori</th>
                         <th class="py-3 px-4">Tanggal Pelaksanaan</th>
                         <th class="py-3 px-4">Mentor / Narasumber</th>
-                        <th class="py-3 px-4 text-center">Peserta Terdaftar / Kuota</th>
                         <th class="py-3 px-4 text-center">Status</th>
                     </tr>
                 </thead>
@@ -211,10 +200,6 @@
                             <td class="py-3 px-4 text-slate-600 dark:text-slate-400">
                                 {{ $e->mentor_nama ?? 'Tim Laboratorium SI' }}
                             </td>
-                            <td class="py-3 px-4 text-center font-bold">
-                                <span class="text-blue-600 dark:text-blue-400">{{ $e->registrations_count }}</span>
-                                <span class="text-slate-400 font-normal">/ {{ $e->kuota_total }}</span>
-                            </td>
                             <td class="py-3 px-4 text-center">
                                 <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold
                                     {{ $e->status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' }}">
@@ -224,7 +209,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-6 text-center text-slate-400">Tidak ada agenda pada periode ini.</td>
+                            <td colspan="6" class="py-6 text-center text-slate-400">Tidak ada agenda pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>

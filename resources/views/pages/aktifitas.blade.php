@@ -85,7 +85,7 @@
     /**
      * Fallback Data Dummy Aktivitas Laboratorium.
      * Jika Controller mengirimkan $events atau $archives, Blade akan memprioritaskannya.
-     * Struktur data dibuat komprehensif, mencakup variasi kategori, status, dan kuota.
+     * Struktur data dibuat komprehensif, mencakup variasi kategori dan status.
      */
     $events = $events ?? [
         [
@@ -94,7 +94,6 @@
             'slug' => 'workshop-ui-ux-design-figma',
             'category' => 'Workshop', // Workshop | Praktikum | Sharing Session
             'status' => 'Akan Datang', // Akan Datang | Berlangsung | Selesai
-            'registration_status' => 'Open', // Open | Closed
             'date' => '2026-11-12',
             'date_formatted' => '12 Nov 2026',
             'time' => '09:00 - 12:00 WIB',
@@ -106,8 +105,6 @@
                 'role' => 'Alumni & Lead Product Designer',
                 'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 32,
-            'quota_total' => 50,
         ],
         [
             'id' => 2,
@@ -115,7 +112,6 @@
             'slug' => 'praktikum-laravel-api',
             'category' => 'Praktikum',
             'status' => 'Berlangsung',
-            'registration_status' => 'Closed',
             'date' => '2026-11-05',
             'date_formatted' => '05 Nov 2026',
             'time' => '13:00 - 16:30 WIB',
@@ -127,8 +123,6 @@
                 'role' => 'Dosen Pembina Lab RPL',
                 'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 40,
-            'quota_total' => 40,
         ],
         [
             'id' => 3,
@@ -136,7 +130,6 @@
             'slug' => 'sharing-session-cloud-engineer',
             'category' => 'Sharing Session',
             'status' => 'Akan Datang',
-            'registration_status' => 'Open',
             'date' => '2026-11-18',
             'date_formatted' => '18 Nov 2026',
             'time' => '19:30 - 21:30 WIB',
@@ -148,8 +141,6 @@
                 'role' => 'Alumni / Senior DevOps Engineer',
                 'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 88,
-            'quota_total' => 100,
         ],
         [
             'id' => 4,
@@ -157,7 +148,6 @@
             'slug' => 'bootcamp-data-analytics',
             'category' => 'Workshop',
             'status' => 'Akan Datang',
-            'registration_status' => 'Open',
             'date' => '2026-11-22',
             'date_formatted' => '22 Nov 2026',
             'time' => '08:30 - 15:00 WIB',
@@ -169,8 +159,6 @@
                 'role' => 'Asisten Lab Basis Data',
                 'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 47,
-            'quota_total' => 50,
         ],
         [
             'id' => 5,
@@ -178,7 +166,6 @@
             'slug' => 'praktikum-docker-cicd',
             'category' => 'Praktikum',
             'status' => 'Akan Datang',
-            'registration_status' => 'Open',
             'date' => '2026-11-27',
             'date_formatted' => '27 Nov 2026',
             'time' => '10:00 - 13:00 WIB',
@@ -190,8 +177,6 @@
                 'role' => 'Koordinator Asisten Lab',
                 'avatar' => 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 18,
-            'quota_total' => 45,
         ],
         [
             'id' => 6,
@@ -199,7 +184,6 @@
             'slug' => 'sharing-session-skripsi-jurnal',
             'category' => 'Sharing Session',
             'status' => 'Selesai',
-            'registration_status' => 'Closed',
             'date' => '2026-10-20',
             'date_formatted' => '20 Okt 2026',
             'time' => '14:00 - 16:30 WIB',
@@ -211,8 +195,6 @@
                 'role' => 'Dosen Peneliti & Reviewer',
                 'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80',
             ],
-            'quota_filled' => 60,
-            'quota_total' => 60,
         ],
     ];
 

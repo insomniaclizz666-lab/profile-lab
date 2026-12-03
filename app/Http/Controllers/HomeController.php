@@ -114,9 +114,6 @@ class HomeController extends Controller
 
         if ($dbEvents->isNotEmpty()) {
             $events = $dbEvents->map(function ($e) {
-                $filledQuota = $e->filled_quota;
-                $totalQuota  = $e->kuota_total ?? 50;
-
                 // Format tanggal ke bahasa Indonesia
                 $tanggalFormatted = $e->tanggal
                     ? \Carbon\Carbon::parse($e->tanggal)->locale('id')->isoFormat('D MMM YYYY')
@@ -134,29 +131,26 @@ class HomeController extends Controller
                 }
 
                 return [
-                    'id'                  => $e->id,
-                    'title'               => $e->judul,
-                    'slug'                => $e->slug,
-                    'category'            => $e->kategori,
-                    'status'              => $e->status,
-                    'registration_status' => $e->status_registrasi,
-                    'date'                => $e->tanggal ? $e->tanggal->format('Y-m-d') : '',
-                    'date_formatted'      => $tanggalFormatted,
-                    'time'                => $jam,
-                    'location'            => $e->lokasi,
-                    'description'         => $e->deskripsi,
-                    'thumbnail'           => $e->thumbnail_path
+                    'id'             => $e->id,
+                    'title'          => $e->judul,
+                    'slug'           => $e->slug,
+                    'category'       => $e->kategori,
+                    'status'         => $e->status,
+                    'date'           => $e->tanggal ? $e->tanggal->format('Y-m-d') : '',
+                    'date_formatted' => $tanggalFormatted,
+                    'time'           => $jam,
+                    'location'       => $e->lokasi,
+                    'description'    => $e->deskripsi,
+                    'thumbnail'      => $e->thumbnail_path
                         ? (str_starts_with($e->thumbnail_path, 'http') ? $e->thumbnail_path : asset('storage/' . $e->thumbnail_path))
                         : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
-                    'mentor'              => [
+                    'mentor'         => [
                         'name'   => $e->mentor_nama ?? 'Tim Lab SI',
                         'role'   => $e->mentor_role ?? 'Laboran',
                         'avatar' => $e->mentor_avatar_path
                             ? (str_starts_with($e->mentor_avatar_path, 'http') ? $e->mentor_avatar_path : asset('storage/' . $e->mentor_avatar_path))
                             : 'https://ui-avatars.com/api/?name=' . urlencode($e->mentor_nama ?? 'Lab') . '&background=1E3A8A&color=fff',
                     ],
-                    'quota_filled'        => $filledQuota,
-                    'quota_total'         => $totalQuota,
                 ];
             })->toArray();
         } else {
@@ -475,46 +469,6 @@ class HomeController extends Controller
         }
 
         return back()->with('success', 'Komentar Anda berhasil dikirim.');
-    }
-
-    /**
-     * Memproses registrasi pendaftaran event/workshop oleh pengguna/mahasiswa.
-     */
-    public function storeEventRegistration(Request $request, Event $event): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama'     => 'required|string|max:100',
-            'nim'      => 'required|string|max:30',
-            'email'    => 'required|email|max:100',
-            'angkatan' => 'nullable|string|max:10',
-        ]);
-
-        // Cek kuota
-        if ($event->status_registrasi !== 'Open' || $event->filled_quota >= $event->kuota_total) {
-            return back()->with('error', 'Mohon maaf, kuota pendaftaran untuk agenda ini sudah penuh.');
-        }
-
-        // Cek apakah NIM sudah terdaftar pada event ini
-        $alreadyRegistered = EventRegistration::where('event_id', $event->id)
-            ->where('nim', $validated['nim'])
-            ->exists();
-
-        if ($alreadyRegistered) {
-            return back()->with('error', 'NIM ini sudah terdaftar pada agenda tersebut sebelumnya.');
-        }
-
-        EventRegistration::create([
-            'event_id'      => $event->id,
-            'user_id'       => Auth::id(),
-            'nama'          => $validated['nama'],
-            'nim'           => $validated['nim'],
-            'email'         => $validated['email'],
-            'angkatan'      => $validated['angkatan'],
-            'status'        => 'confirmed',
-            'registered_at' => now(),
-        ]);
-
-        return back()->with('success', 'Selamat! Pendaftaran Anda berhasil tercatat untuk agenda: ' . $event->judul);
     }
 
     /**
