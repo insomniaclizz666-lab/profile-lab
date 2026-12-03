@@ -141,13 +141,8 @@
                     data-dosen="{{ strtolower($item->dosen_pengampu ?? '') }}"
                     data-semester="{{ $item->semester }}"
                 >
-                    <!-- Card Header Gradient (Tinggi 80px) -->
-                    <div class="relative h-20 bg-gradient-to-br from-[#172B4D] to-[#0F1E38] p-4 flex items-start justify-between overflow-hidden">
-                        <!-- Decorative Watermark Icon Ramping -->
-                        <div class="absolute -right-2 -bottom-3 text-[#F4E6C1]/10 text-4xl font-extrabold select-none pointer-events-none tracking-tight">
-                            {{ $item->ruangLab?->kode ?? 'SI' }}
-                        </div>
-
+                    <!-- Card Header Gradient (Rapi & Kompak) -->
+                    <div class="relative bg-gradient-to-br from-[#172B4D] to-[#0F1E38] px-4 py-3.5 flex items-center justify-between gap-2 overflow-hidden">
                         <!-- Badge Semester & SKS -->
                         <div class="flex items-center gap-1.5 z-10">
                             <span class="px-2 py-0.5 rounded-md bg-[#F4E6C1]/20 backdrop-blur-md text-[#F4E6C1] font-bold text-[10px]">
@@ -156,6 +151,11 @@
                             <span class="px-2 py-0.5 rounded-md bg-[#0F1E38]/70 backdrop-blur-md text-[#F4E6C1]/90 font-semibold text-[10px]">
                                 {{ $item->sks }} SKS
                             </span>
+                            @if($item->ruangLab?->kode)
+                                <span class="px-2 py-0.5 rounded-md bg-[#F28C28]/20 text-[#F4E6C1] font-bold text-[10px]">
+                                    Lab {{ $item->ruangLab->kode }}
+                                </span>
+                            @endif
                         </div>
 
                         <!-- Status Badge -->
@@ -200,6 +200,27 @@
                                     </span>
                                 </div>
                             </div>
+
+                            @if($modulCount > 0)
+                                <div class="mb-3 space-y-1">
+                                    @foreach($item->modul->take(3) as $modPreview)
+                                        <button
+                                            type="button"
+                                            onclick="bukaSecureReader({{ $modPreview->id }}, '{{ addslashes($modPreview->judul) }}')"
+                                            class="w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF6EB] hover:bg-[#F4E6C1]/70 border border-[#7BA68D]/30 text-[11px] text-[#172B4D] transition"
+                                        >
+                                            <span class="truncate font-medium">
+                                                <span class="font-bold text-[#F28C28]">M{{ $modPreview->urutan ?? 1 }}:</span>
+                                                {{ $modPreview->judul }}
+                                            </span>
+                                            <span class="text-[10px] font-bold text-[#172B4D]/70 shrink-0">Baca →</span>
+                                        </button>
+                                    @endforeach
+                                    @if($modulCount > 3)
+                                        <p class="text-[10px] text-[#2E3D1F]/65 px-1">+{{ $modulCount - 3 }} modul lainnya di daftar</p>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Card Action -->
@@ -450,10 +471,36 @@
     }
 </style>
 
+@php
+    $preloadedPraktikumMap = $mataKuliahList->mapWithKeys(function ($mk) {
+        return [
+            $mk->id => [
+                'mata_kuliah' => [
+                    'id'             => $mk->id,
+                    'nama'           => $mk->nama,
+                    'semester'       => $mk->semester,
+                    'sks'            => $mk->sks,
+                    'ruang_lab'      => $mk->ruangLab?->nama_ruang ?? 'Lab Sistem Informasi',
+                    'lokasi'         => $mk->ruangLab?->lokasi ?? 'Gedung RKB C',
+                    'dosen_pengampu' => $mk->dosen_pengampu ?? 'Tim Dosen SI',
+                ],
+                'modul' => $mk->modul->map(fn ($m) => [
+                    'id'           => $m->id,
+                    'urutan'       => $m->urutan,
+                    'judul'        => $m->judul,
+                    'versi'        => $m->versi,
+                    'ringkasan'    => $m->ringkasan,
+                ])->values(),
+            ],
+        ];
+    });
+@endphp
+
 <!-- PDF.js Library dari CDN Resmi Mozilla -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const PRELOADED_MODUL_DATA = @json($preloadedPraktikumMap);
 
     let currentSemesterFilter = 'all';
     let currentPdfDoc = null;
@@ -507,6 +554,63 @@
     }
 
     // 2. MODAL DRILL-DOWN (LEVEL 2)
+    function renderModalModulList(data) {
+        const loading = document.getElementById('modalLoadingModul');
+        const container = document.getElementById('modalModulListContainer');
+        const empty = document.getElementById('modalEmptyModul');
+
+        loading.classList.add('hidden');
+        container.innerHTML = '';
+
+        const mk = data.mata_kuliah;
+        document.getElementById('modalMkNama').textContent = mk.nama;
+        document.getElementById('modalMkBadge').textContent = `Semester ${mk.semester} • ${mk.sks} SKS`;
+        document.getElementById('modalMkLab').textContent = `${mk.ruang_lab} (${mk.lokasi})`;
+        document.getElementById('modalMkDosen').textContent = mk.dosen_pengampu;
+
+        if (data.modul && data.modul.length > 0) {
+            empty.classList.add('hidden');
+            container.classList.remove('hidden');
+            data.modul.forEach(m => {
+                const modulEl = document.createElement('div');
+                modulEl.className = 'p-3 rounded-xl bg-[#FAF6EB] hover:bg-[#F4E6C1]/60 border border-[#7BA68D]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+                modulEl.innerHTML = `
+                    <div class="flex-1 pr-2">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-[#172B4D] text-white text-[9px] font-bold">
+                                Modul ${m.urutan || 1}
+                            </span>
+                            <span class="px-2 py-0.5 rounded bg-[#F4E6C1] text-[#2E3D1F] border border-[#7BA68D]/30 text-[9px] font-mono font-semibold">
+                                v${m.versi || '1.0'}
+                            </span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-[#172B4D]">
+                            ${m.judul}
+                        </h4>
+                        ${m.ringkasan ? `<p class="text-[10px] text-[#2E3D1F]/70 mt-0.5 line-clamp-1">${m.ringkasan}</p>` : ''}
+                    </div>
+                    <div class="shrink-0 flex items-center gap-2">
+                        <button 
+                            type="button" 
+                            onclick="bukaSecureReader(${m.id}, '${escapeHtml(m.judul)}')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F28C28] hover:bg-[#dc7a19] text-white text-xs font-bold shadow-2xs transition active:scale-95"
+                        >
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span>Buka Modul</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(modulEl);
+            });
+        } else {
+            container.classList.add('hidden');
+            empty.classList.remove('hidden');
+        }
+    }
+
     function bukaModalPraktikum(mkId) {
         const modal = document.getElementById('modalPraktikumModul');
         const loading = document.getElementById('modalLoadingModul');
@@ -517,6 +621,12 @@
         modal.querySelector('.transform').classList.remove('scale-95');
         modal.querySelector('.transform').classList.add('scale-100');
 
+        const preloaded = PRELOADED_MODUL_DATA[mkId];
+        if (preloaded) {
+            renderModalModulList(preloaded);
+            return;
+        }
+
         loading.classList.remove('hidden');
         container.classList.add('hidden');
         empty.classList.add('hidden');
@@ -525,53 +635,11 @@
         fetch(`/api/praktikum/${mkId}/modul`)
             .then(res => res.json())
             .then(data => {
-                loading.classList.add('hidden');
                 if (data.success) {
-                    const mk = data.mata_kuliah;
-                    document.getElementById('modalMkNama').textContent = mk.nama;
-                    document.getElementById('modalMkBadge').textContent = `Semester ${mk.semester} • ${mk.sks} SKS`;
-                    document.getElementById('modalMkLab').textContent = `${mk.ruang_lab} (${mk.lokasi})`;
-                    document.getElementById('modalMkDosen').textContent = mk.dosen_pengampu;
-
-                    if (data.modul && data.modul.length > 0) {
-                        container.classList.remove('hidden');
-                        data.modul.forEach(m => {
-                            const modulEl = document.createElement('div');
-                            modulEl.className = 'p-3 rounded-xl bg-[#FAF6EB] hover:bg-[#F4E6C1]/60 border border-[#7BA68D]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
-                            modulEl.innerHTML = `
-                                <div class="flex-1 pr-2">
-                                    <div class="flex items-center gap-1.5 mb-1">
-                                        <span class="px-2 py-0.5 rounded bg-[#172B4D] text-white text-[9px] font-bold">
-                                            Modul ${m.urutan || 1}
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded bg-[#F4E6C1] text-[#2E3D1F] border border-[#7BA68D]/30 text-[9px] font-mono font-semibold">
-                                            v${m.versi || '1.0'}
-                                        </span>
-                                    </div>
-                                    <h4 class="text-xs sm:text-sm font-bold text-[#172B4D]">
-                                        ${m.judul}
-                                    </h4>
-                                    ${m.ringkasan ? `<p class="text-[10px] text-[#2E3D1F]/70 mt-0.5 line-clamp-1">${m.ringkasan}</p>` : ''}
-                                </div>
-                                <div class="shrink-0 flex items-center gap-2">
-                                    <button 
-                                        type="button" 
-                                        onclick="bukaSecureReader(${m.id}, '${escapeHtml(m.judul)}')"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F28C28] hover:bg-[#dc7a19] text-white text-xs font-bold shadow-2xs transition active:scale-95"
-                                    >
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
-                                        <span>Buka Modul</span>
-                                    </button>
-                                </div>
-                            `;
-                            container.appendChild(modulEl);
-                        });
-                    } else {
-                        empty.classList.remove('hidden');
-                    }
+                    renderModalModulList(data);
+                } else {
+                    loading.classList.add('hidden');
+                    empty.classList.remove('hidden');
                 }
             })
             .catch(err => {

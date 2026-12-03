@@ -39,7 +39,12 @@
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-3">
                                     @if($d->foto_path)
-                                        <img src="{{ asset('storage/' . $d->foto_path) }}" alt="{{ $d->nama }}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700">
+                                        @php
+                                            $adminDosenImg = str_starts_with($d->foto_path, 'http')
+                                                ? $d->foto_path
+                                                : asset('storage/' . ltrim(preg_replace('#^storage/#', '', $d->foto_path), '/'));
+                                        @endphp
+                                        <img src="{{ $adminDosenImg }}" alt="{{ $d->nama }}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($d->nama) }}&background=1E3A8A&color=fff';">
                                     @else
                                         <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">
                                             {{ strtoupper(substr($d->nama, 0, 1)) }}

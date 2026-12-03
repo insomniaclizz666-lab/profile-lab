@@ -82,32 +82,36 @@
             </div>
 
             <!-- Grid Kartu Dosen Dinamis dari Database Supabase -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($dosen as $d)
                     @php
                         $dosenImg = null;
                         if (!empty($d->foto_path)) {
-                            $dosenImg = str_starts_with($d->foto_path, 'http') ? $d->foto_path : asset('storage/' . $d->foto_path);
-                        } elseif (file_exists(public_path('wahyudi-290x300.png'))) {
-                            $dosenImg = asset('wahyudi-290x300.png');
+                            $cleanFoto = ltrim(preg_replace('#^storage/#', '', $d->foto_path), '/');
+                            $dosenImg = str_starts_with($d->foto_path, 'http') ? $d->foto_path : asset('storage/' . $cleanFoto);
                         } else {
                             $dosenImg = 'https://ui-avatars.com/api/?name=' . urlencode($d->nama) . '&background=172B4D&color=ffffff';
                         }
                     @endphp
-                    <div class="bg-[#FFFDF7] rounded-2xl border border-[#172B4D]/15 hover:border-[#172B4D]/45 p-8 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-left group">
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-[#F4E6C1] shadow-md mb-5 bg-[#F4E6C1]/40 ring-4 ring-[#7BA68D]/35 group-hover:scale-105 transition-transform duration-300 shrink-0">
+                    <div class="bg-[#FFFDF7] rounded-2xl border border-[#172B4D]/15 hover:border-[#172B4D]/45 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-left group">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-[#F4E6C1] shadow-md mb-4 bg-[#F4E6C1]/40 ring-4 ring-[#7BA68D]/35 group-hover:scale-105 transition-transform duration-300 shrink-0">
                             <img src="{{ $dosenImg }}" alt="{{ $d->nama }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($d->nama) }}&background=172B4D&color=ffffff';">
                         </div>
-                        <div class="w-full text-xs sm:text-sm font-medium text-[#2E3D1F] leading-normal space-y-2 pt-4 border-t border-[#7BA68D]/30">
-                            <p class="font-bold text-[#172B4D] text-sm sm:text-base truncate group-hover:text-[#F28C28] transition-colors" title="{{ $d->nama }}">
-                                <span class="text-[#2E3D1F]/60 font-semibold">NAMA:</span> {{ $d->nama }}
-                            </p>
-                            <p><span class="text-[#2E3D1F]/60 font-semibold">NIP :</span> {{ $d->nip ?? '-' }}</p>
-                            <p><span class="text-[#2E3D1F]/60 font-semibold">PRODI :</span> SISTEM INFORMASI {{ $d->prodi }}</p>
-                            <p><span class="text-[#2E3D1F]/60 font-semibold">KEAHLIAN :</span> <span class="inline-block bg-[#172B4D]/10 text-[#172B4D] border border-[#172B4D]/20 font-bold px-2.5 py-0.5 rounded text-xs uppercase">{{ $d->keahlian ?? 'General IT' }}</span></p>
-                            @if(!empty($d->email))
-                                <p class="truncate"><span class="text-[#2E3D1F]/60 font-semibold">EMAIL :</span> <span class="text-[#2E3D1F]/85 text-xs">{{ $d->email }}</span></p>
-                            @endif
+                        <div class="w-full text-xs text-[#2E3D1F] leading-normal space-y-2 pt-4 border-t border-[#7BA68D]/30">
+                            <h3 class="font-bold text-[#172B4D] text-sm sm:text-base leading-snug line-clamp-2 text-center group-hover:text-[#F28C28] transition-colors" title="{{ $d->nama }}">
+                                {{ $d->nama }}
+                            </h3>
+                            <p class="text-center text-[11px] font-mono text-[#2E3D1F]/70">NIP: {{ $d->nip ?? '-' }}</p>
+                            <div class="pt-1 space-y-1.5 text-xs">
+                                <p><span class="text-[#2E3D1F]/60 font-semibold">Prodi:</span> SISTEM INFORMASI {{ $d->prodi }}</p>
+                                <div>
+                                    <span class="text-[#2E3D1F]/60 font-semibold block mb-1">Keahlian:</span>
+                                    <span class="inline-block bg-[#172B4D]/10 text-[#172B4D] border border-[#172B4D]/20 font-bold px-2.5 py-0.5 rounded text-[11px] uppercase leading-snug">{{ $d->keahlian ?? 'General IT' }}</span>
+                                </div>
+                                @if(!empty($d->email))
+                                    <p class="truncate" title="{{ $d->email }}"><span class="text-[#2E3D1F]/60 font-semibold">Email:</span> <span class="text-[#2E3D1F]/85">{{ $d->email }}</span></p>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 @empty
@@ -142,46 +146,46 @@
             <!-- Box Container Biru Teal Gelap #172B4D (max-w-5xl) -->
             <div class="bg-[#172B4D] border border-[#7BA68D]/35 rounded-2xl p-6 md:p-10 shadow-lg max-w-5xl mx-auto relative">
                 
-                <!-- Garis horizontal putus-putus untuk desktop -->
-                <div class="hidden md:block absolute top-18 left-[18%] right-[18%] h-0.5 border-t-2 border-dashed border-[#7BA68D]/50 z-0"></div>
+                <!-- Garis horizontal putus-putus untuk desktop (tepat melewati tengah lingkaran 1-2-3) -->
+                <div class="hidden md:block absolute top-[68px] left-[16.666%] right-[16.666%] h-0.5 border-t-2 border-dashed border-[#7BA68D]/60 z-0"></div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-12 relative z-10">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 relative z-10">
                     
                     <!-- Langkah 1: Pilih Layanan -->
-                    <div class="flex flex-col items-center md:items-start text-center md:text-left">
-                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/20 ring-4 ring-[#F4E6C1]/30 shrink-0 mb-5">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/25 ring-4 ring-[#172B4D] outline outline-2 outline-[#F4E6C1]/40 shrink-0 mb-5">
                             1
                         </div>
-                        <h3 class="text-lg md:text-xl font-bold text-[#F4E6C1] mb-2">
+                        <h3 class="text-lg font-bold text-[#F4E6C1] mb-2">
                             Pilih dosen pembimbing
                         </h3>
-                        <p class="text-sm md:text-base text-white/85 leading-relaxed">
+                        <p class="text-sm text-white/85 leading-relaxed max-w-xs">
                             Pilih dosen berdasarkan keahlian dan bidang riset yang sesuai dari katalog dosen di atas.
                         </p>
                     </div>
 
                     <!-- Langkah 2: Isi Pengajuan -->
-                    <div class="flex flex-col items-center md:items-start text-center md:text-left">
-                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/20 ring-4 ring-[#F4E6C1]/30 shrink-0 mb-5">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/25 ring-4 ring-[#172B4D] outline outline-2 outline-[#F4E6C1]/40 shrink-0 mb-5">
                             2
                         </div>
-                        <h3 class="text-lg md:text-xl font-bold text-[#F4E6C1] mb-2">
+                        <h3 class="text-lg font-bold text-[#F4E6C1] mb-2">
                             Ajukan bimbingan
                         </h3>
-                        <p class="text-sm md:text-base text-white/85 leading-relaxed">
+                        <p class="text-sm text-white/85 leading-relaxed max-w-xs">
                             Sampaikan topik riset, tujuan penelitian, dan jadwal yang diinginkan melalui formulir singkat.
                         </p>
                     </div>
 
                     <!-- Langkah 3: Konfirmasi Admin Lab -->
-                    <div class="flex flex-col items-center md:items-start text-center md:text-left">
-                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/20 ring-4 ring-[#F4E6C1]/30 shrink-0 mb-5">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-14 h-14 rounded-full bg-[#F28C28] text-white font-extrabold flex items-center justify-center text-xl shadow-md shadow-black/25 ring-4 ring-[#172B4D] outline outline-2 outline-[#F4E6C1]/40 shrink-0 mb-5">
                             3
                         </div>
-                        <h3 class="text-lg md:text-xl font-bold text-[#F4E6C1] mb-2">
+                        <h3 class="text-lg font-bold text-[#F4E6C1] mb-2">
                             Konfirmasi admin lab
                         </h3>
-                        <p class="text-sm md:text-base text-white/85 leading-relaxed">
+                        <p class="text-sm text-white/85 leading-relaxed max-w-xs">
                             Admin laboratorium akan menghubungi Anda untuk konfirmasi jadwal dan persyaratan.
                         </p>
                     </div>
@@ -236,8 +240,8 @@
 
     <!-- 5. SECTION HASIL ASESMEN ANDA & REKOMENDASI DOSEN -->
     <section id="hasil-asesmen-section" class="py-10 md:py-14 bg-[#F4E6C1]/50 border-t border-[#7BA68D]/35">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-5xl mx-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div>
                 
                 <!-- Header Bar Pill: Hasil asesmen anda (Biru Teal Gelap #172B4D) -->
                 <div class="w-full py-3 px-6 rounded-xl bg-[#172B4D] text-white font-bold text-sm sm:text-base text-center shadow-sm mb-6 tracking-wide flex items-center justify-between">
@@ -259,10 +263,10 @@
                 <!-- Outer Container Box Bersih & Elegan -->
                 <div class="rounded-2xl border border-[#7BA68D]/40 bg-[#FFFDF7] p-6 sm:p-8 shadow-sm">
                     
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
                         
                         <!-- Kolom Kiri: Score Circle & Breakdown Hasil Minat (Biru Teal Gelap #172B4D) -->
-                        <div class="md:col-span-5 bg-[#172B4D] text-white rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-[#7BA68D]/35 shadow-sm">
+                        <div class="lg:col-span-4 bg-[#172B4D] text-white rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-[#7BA68D]/35 shadow-sm">
                             
                             <div class="flex flex-col items-center text-center">
                                 <!-- Circle Percentage -->
@@ -331,7 +335,7 @@
                         </div>
 
                         <!-- Kolom Kanan: Rekomendasi Dosen Pembimbing Sesuai Minat -->
-                        <div class="md:col-span-7 flex flex-col justify-between">
+                        <div class="lg:col-span-8 flex flex-col justify-between">
                             
                             <div>
                                 <!-- Judul Rekomendasi Dosen -->
@@ -352,7 +356,7 @@
                                 </p>
 
                                 <!-- Grid Kartu Dosen Rekomendasi Dinamis -->
-                                <div id="dosenRekomendasiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div id="dosenRekomendasiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                                     <!-- Diisi secara dinamis oleh JavaScript -->
                                 </div>
                             </div>
@@ -1152,12 +1156,13 @@
         // Generate HTML Kartu Dosen
         let html = '';
         dosenCocok.forEach(d => {
-            // Tentukan URL foto
+            // Tentukan URL foto (arahkan path relatif ke /storage/...)
             let fotoUrl = '';
             if (d.foto_path && d.foto_path.startsWith('http')) {
                 fotoUrl = d.foto_path;
             } else if (d.foto_path) {
-                fotoUrl = `{{ asset('/') }}${d.foto_path}`;
+                const cleanPath = String(d.foto_path).replace(/^\/+/, '').replace(/^storage\//, '');
+                fotoUrl = `{{ asset('storage') }}/${cleanPath}`;
             } else {
                 fotoUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(d.nama)}&background=172B4D&color=ffffff&size=150`;
             }
@@ -1167,9 +1172,9 @@
             const emailHref = d.email ? `mailto:${d.email}?subject=${mailSubject}&body=${mailBody}` : '#';
 
             html += `
-                <div class="bg-[#F4E6C1]/35 rounded-2xl p-5 flex flex-col justify-between items-center text-left border border-[#7BA68D]/40 shadow-xs hover:border-[#172B4D] hover:shadow-md transition-all group">
+                <div class="bg-[#F4E6C1]/35 rounded-2xl p-5 flex flex-col justify-between items-center text-center border border-[#7BA68D]/40 shadow-xs hover:border-[#172B4D] hover:shadow-md transition-all group">
                     <div class="w-full flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-[#F4E6C1] shadow-sm mb-3 bg-[#F4E6C1]/40 ring-2 ring-[#7BA68D]/40 group-hover:scale-105 transition-transform shrink-0">
+                        <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-[#F4E6C1] shadow-sm mb-3.5 bg-[#F4E6C1]/40 ring-2 ring-[#7BA68D]/40 group-hover:scale-105 transition-transform shrink-0">
                             <img 
                                 src="${fotoUrl}" 
                                 alt="${d.nama}" 
@@ -1178,12 +1183,16 @@
                             >
                         </div>
                         <div class="w-full text-xs text-[#2E3D1F] leading-normal space-y-1.5">
-                            <p class="font-bold text-[#172B4D] text-xs sm:text-sm line-clamp-1 group-hover:text-[#F28C28] transition" title="${d.nama}">
-                                <span class="text-[#2E3D1F]/60 font-medium">NAMA:</span> ${d.nama}
-                            </p>
-                            <p class="truncate"><span class="text-[#2E3D1F]/60 font-medium">NIP :</span> ${d.nip || '-'}</p>
-                            <p class="truncate"><span class="text-[#2E3D1F]/60 font-medium">PRODI :</span> SISTEM INFORMASI ${d.prodi ? d.prodi : ''}</p>
-                            <p class="line-clamp-2"><span class="text-[#2E3D1F]/60 font-medium">KEAHLIAN :</span> <span class="text-[#172B4D] font-bold">${(d.keahlian || 'General IT').toUpperCase()}</span></p>
+                            <h5 class="font-bold text-[#172B4D] text-sm leading-snug line-clamp-2 group-hover:text-[#F28C28] transition" title="${d.nama}">
+                                ${d.nama}
+                            </h5>
+                            <p class="text-[11px] font-mono text-[#2E3D1F]/70 truncate">NIP: ${d.nip || '-'}</p>
+                            <p class="text-[11px] text-[#2E3D1F]/80">PRODI: SISTEM INFORMASI ${d.prodi ? d.prodi : ''}</p>
+                            <div class="pt-1">
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#172B4D]/10 text-[#172B4D] border border-[#172B4D]/20 font-bold text-[10px] uppercase leading-snug">
+                                    ${(d.keahlian || 'General IT').toUpperCase()}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -1191,10 +1200,10 @@
                         <div class="w-full mt-4 pt-3 border-t border-[#7BA68D]/30">
                             <a 
                                 href="${emailHref}" 
-                                class="w-full py-1.5 px-3 rounded-lg bg-[#172B4D] hover:bg-[#F28C28] text-white font-bold text-[11px] text-center transition flex items-center justify-center gap-1.5"
+                                class="w-full py-2 px-3 rounded-xl bg-[#172B4D] hover:bg-[#F28C28] text-white font-bold text-xs text-center transition flex items-center justify-center gap-1.5 whitespace-nowrap"
                                 title="Kirim email konsultasi"
                             >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                 </svg>
                                 <span>Hubungi Dosen</span>

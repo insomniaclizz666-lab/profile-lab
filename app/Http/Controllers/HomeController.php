@@ -10,7 +10,6 @@ use App\Models\JadwalRutinLab;
 use App\Models\Dosen;
 use App\Models\Layanan;
 use App\Models\Event;
-use App\Models\EventRegistration;
 use App\Models\Thread;
 use App\Models\ThreadVote;
 use App\Models\StatistikUmum;
@@ -155,6 +154,50 @@ class HomeController extends Controller
             })->toArray();
         } else {
             $events = null; // view akan pakai fallback dummy
+        }
+
+        if ($dbEvents->isNotEmpty()) {
+            $archives = $dbEvents
+                ->filter(fn ($e) => $e->materials->isNotEmpty() || $e->status === 'Selesai')
+                ->sortByDesc('tanggal')
+                ->values()
+                ->map(function ($e) {
+                    $tanggalFormatted = $e->tanggal
+                        ? \Carbon\Carbon::parse($e->tanggal)->locale('id')->isoFormat('D MMM YYYY')
+                        : '-';
+
+                    $materials = $e->materials->map(function ($mat) {
+                        $url = '#';
+                        if ($mat->tipe === 'link' && !empty($mat->github_url)) {
+                            $url = $mat->github_url;
+                        } elseif (!empty($mat->file_path)) {
+                            $url = str_starts_with($mat->file_path, 'http')
+                                ? $mat->file_path
+                                : asset('storage/' . ltrim($mat->file_path, '/'));
+                        } elseif (!empty($mat->github_url)) {
+                            $url = $mat->github_url;
+                        }
+
+                        return [
+                            'type' => $mat->tipe ?: 'pdf',
+                            'name' => $mat->nama ?: 'Dokumen Materi',
+                            'url'  => $url,
+                        ];
+                    })->toArray();
+
+                    return [
+                        'id'             => $e->id,
+                        'date'           => $e->tanggal ? $e->tanggal->format('Y-m-d') : '',
+                        'date_formatted' => $tanggalFormatted,
+                        'title'          => $e->judul,
+                        'category'       => $e->kategori,
+                        'status'         => $e->status ?? 'Selesai',
+                        'materials'      => $materials,
+                        'github'         => $e->materials->firstWhere('tipe', 'link')?->github_url,
+                    ];
+                })->toArray();
+
+            return view('pages.aktifitas', compact('events', 'archives'));
         }
 
         return view('pages.aktifitas', compact('events'));

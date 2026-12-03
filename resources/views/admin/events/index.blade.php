@@ -34,9 +34,17 @@
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Mentor</label>
                 <input type="text" name="mentor_nama" placeholder="Nama Narasumber" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
             </div>
-            <div class="sm:col-span-2 md:col-span-3">
+            <div>
                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Poster / Banner (Opsional)</label>
                 <input type="file" name="thumbnail" accept="image/*" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">File Arsip / Materi (PDF/PPT, Opsional)</label>
+                <input type="file" name="archive_file" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip,image/*" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Link Dokumentasi / Repo (Opsional)</label>
+                <input type="url" name="archive_link" placeholder="https://drive.google.com/... atau github.com/..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
             </div>
             <div class="sm:col-span-2 md:col-span-3 flex justify-end">
                 <button type="submit" class="py-2.5 px-6 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm">
@@ -58,6 +66,7 @@
                         <th class="py-4 px-6">Event & Kategori</th>
                         <th class="py-4 px-6">Tanggal & Waktu</th>
                         <th class="py-4 px-6">Lokasi</th>
+                        <th class="py-4 px-6">Arsip &amp; Dokumentasi</th>
                         <th class="py-4 px-6">Status</th>
                         <th class="py-4 px-6 text-right">Aksi</th>
                     </tr>
@@ -92,6 +101,13 @@
                                 {{ $e->lokasi }}
                             </td>
                             <td class="py-4 px-6">
+                                <button type="button"
+                                    onclick='bukaModalArsipEvent({{ $e->id }}, @json($e->judul), @json($e->materials))'
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 transition">
+                                    <span>📁 Arsip ({{ $e->materials_count ?? $e->materials->count() }})</span>
+                                </button>
+                            </td>
+                            <td class="py-4 px-6">
                                 <span class="px-2.5 py-1 text-xs font-bold rounded-lg {{ $e->status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : ($e->status === 'Berlangsung' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800') }}">
                                     {{ $e->status ?? 'Akan Datang' }}
                                 </span>
@@ -115,7 +131,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-sm text-slate-400">
+                            <td colspan="6" class="py-8 text-center text-sm text-slate-400">
                                 Belum ada agenda yang tersimpan.
                             </td>
                         </tr>
@@ -203,7 +219,124 @@
     </div>
 </div>
 
+<!-- Modal Arsip & Dokumentasi Event -->
+<div id="modalArsipEvent" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
+            <div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm">Arsip &amp; Dokumentasi Kegiatan</h3>
+                <p id="modalArsipSubtitle" class="text-xs text-slate-500 mt-0.5 truncate max-w-md">-</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modalArsipEvent').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-5 flex-1">
+            <!-- Form Tambah Arsip -->
+            <form id="formTambahArsipEvent" action="" method="POST" enctype="multipart/form-data" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
+                @csrf
+                <h4 class="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Tambah File Arsip / Link Dokumentasi</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Dokumen (Opsional)</label>
+                        <input type="text" name="nama" placeholder="Contoh: Slide Materi.pptx atau Dokumentasi Foto" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Upload File (PDF, PPT, DOC, ZIP, Gambar - Max 15MB)</label>
+                        <input type="file" name="archive_file" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip,image/*" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Atau Tautan Dokumentasi / Repo / Google Drive (Opsional)</label>
+                    <input type="url" name="archive_link" placeholder="https://drive.google.com/... atau https://github.com/..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shadow-xs">
+                        + Tambah ke Arsip
+                    </button>
+                </div>
+            </form>
+
+            <!-- Daftar File Arsip Tersimpan -->
+            <div>
+                <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Daftar Berkas &amp; Dokumentasi Tersimpan</h4>
+                <div id="modalArsipList" class="space-y-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-3 bg-slate-50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex justify-end shrink-0">
+            <button type="button" onclick="document.getElementById('modalArsipEvent').classList.add('hidden')"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
+const STORAGE_BASE_URL = "{{ asset('storage') }}";
+const CSRF_TOKEN_VAL = "{{ csrf_token() }}";
+
+function escapeHtmlAdmin(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+}
+
+function bukaModalArsipEvent(eventId, judul, materials) {
+    document.getElementById('modalArsipSubtitle').textContent = judul;
+    document.getElementById('formTambahArsipEvent').action = "{{ url('/admin/events') }}/" + eventId + "/materials";
+
+    const listEl = document.getElementById('modalArsipList');
+    listEl.innerHTML = '';
+
+    if (!materials || materials.length === 0) {
+        listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">Belum ada berkas arsip atau dokumentasi untuk agenda ini.</div>';
+    } else {
+        materials.forEach(mat => {
+            let openUrl = '#';
+            if (mat.tipe === 'link' && mat.github_url) {
+                openUrl = mat.github_url;
+            } else if (mat.file_path) {
+                openUrl = mat.file_path.startsWith('http')
+                    ? mat.file_path
+                    : STORAGE_BASE_URL + '/' + mat.file_path.replace(/^\/+/, '');
+            } else if (mat.github_url) {
+                openUrl = mat.github_url;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60';
+            row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">${escapeHtmlAdmin(mat.tipe || 'file')}</span>
+                        <a href="${escapeHtmlAdmin(openUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-slate-800 dark:text-white hover:text-blue-600 truncate">
+                            ${escapeHtmlAdmin(mat.nama || 'Dokumen')}
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="${escapeHtmlAdmin(openUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 transition">
+                        Lihat
+                    </a>
+                    <form action="{{ url('/admin/event-materials') }}/${mat.id}" method="POST" onsubmit="return confirm('Hapus berkas arsip ini?')">
+                        <input type="hidden" name="_token" value="${CSRF_TOKEN_VAL}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/30 dark:text-red-300 transition">
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+    }
+
+    document.getElementById('modalArsipEvent').classList.remove('hidden');
+}
+
 function bukaModalEditEvent(event) {
     const form = document.getElementById('formEditEvent');
     form.action = "{{ url('/admin/events') }}/" + event.id;

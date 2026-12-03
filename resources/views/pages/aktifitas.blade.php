@@ -715,7 +715,7 @@
 
                         <!-- Table Body -->
                         <tbody class="divide-y divide-[#7BA68D]/25" id="archive-table-body">
-                            @foreach($archives as $item)
+                            @forelse($archives as $item)
                                 @php
                                     $catBadge = match($item['category']) {
                                         'Workshop' => 'bg-[#F4E6C1] text-[#172B4D] border-[#7BA68D]/50',
@@ -761,37 +761,68 @@
                                         </span>
                                     </td>
 
-                                    <!-- Kolom Materi (PDF / PPT) -->
+                                    <!-- Kolom Materi (PDF / PPT / Dokumen / Link) -->
                                     <td class="py-4 px-4">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            @foreach($item['materials'] as $mat)
+                                            @forelse($item['materials'] as $mat)
                                                 @if($mat['type'] === 'pdf')
                                                     <a 
-                                                        href="{{ $mat['url'] }}" 
+                                                        href="{{ $mat['url'] }}"
+                                                        target="_blank" rel="noopener noreferrer"
                                                         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition"
-                                                        title="Unduh {{ $mat['name'] }}"
-                                                        aria-label="Unduh berkas PDF {{ $mat['name'] }}"
+                                                        title="Buka {{ $mat['name'] }}"
+                                                        aria-label="Buka berkas PDF {{ $mat['name'] }}"
                                                     >
                                                         <i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i>
-                                                        <span class="hidden sm:inline">PDF</span>
+                                                        <span>{{ \Illuminate\Support\Str::limit($mat['name'], 18) }}</span>
                                                     </a>
                                                 @elseif($mat['type'] === 'ppt')
                                                     <a 
-                                                        href="{{ $mat['url'] }}" 
+                                                        href="{{ $mat['url'] }}"
+                                                        target="_blank" rel="noopener noreferrer"
                                                         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F28C28]/15 hover:bg-[#F28C28]/25 text-[#172B4D] border border-[#F28C28]/40 text-xs font-semibold transition"
-                                                        title="Unduh {{ $mat['name'] }}"
-                                                        aria-label="Unduh slide presentasi {{ $mat['name'] }}"
+                                                        title="Buka {{ $mat['name'] }}"
+                                                        aria-label="Buka slide presentasi {{ $mat['name'] }}"
                                                     >
                                                         <i class="fa-solid fa-file-powerpoint text-[#F28C28] text-sm"></i>
-                                                        <span class="hidden sm:inline">PPT</span>
+                                                        <span>{{ \Illuminate\Support\Str::limit($mat['name'], 18) }}</span>
+                                                    </a>
+                                                @elseif($mat['type'] === 'link')
+                                                    <a 
+                                                        href="{{ $mat['url'] }}"
+                                                        target="_blank" rel="noopener noreferrer"
+                                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#172B4D] border border-blue-200 text-xs font-semibold transition"
+                                                        title="Buka {{ $mat['name'] }}"
+                                                    >
+                                                        <i class="fa-solid fa-link text-blue-600 text-xs"></i>
+                                                        <span>{{ \Illuminate\Support\Str::limit($mat['name'], 18) }}</span>
+                                                    </a>
+                                                @else
+                                                    <a 
+                                                        href="{{ $mat['url'] }}"
+                                                        target="_blank" rel="noopener noreferrer"
+                                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F4E6C1]/60 hover:bg-[#F4E6C1] text-[#172B4D] border border-[#7BA68D]/40 text-xs font-semibold transition"
+                                                        title="Buka {{ $mat['name'] }}"
+                                                    >
+                                                        <i class="fa-solid fa-file-lines text-[#172B4D] text-sm"></i>
+                                                        <span>{{ \Illuminate\Support\Str::limit($mat['name'], 18) }}</span>
                                                     </a>
                                                 @endif
-                                            @endforeach
+                                            @empty
+                                                <span class="text-xs text-[#2E3D1F]/50 italic">Belum ada file</span>
+                                            @endforelse
                                         </div>
                                     </td>
 
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-10 text-center text-[#2E3D1F]/60">
+                                        <i class="fa-solid fa-box-open text-3xl text-[#7BA68D] mb-2 block"></i>
+                                        Belum ada arsip &amp; dokumentasi kegiatan yang diunggah.
+                                    </td>
+                                </tr>
+                            @endforelse
 
                             <!-- Baris kosong saat filter tabel tidak menemukan hasil -->
                             <tr id="archive-empty-row" class="hidden">

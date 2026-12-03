@@ -119,6 +119,8 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->name('adm
         Route::post('/events', [AdminDashboardController::class, 'storeEvent'])->name('events.store');
         Route::patch('/events/{event}', [AdminDashboardController::class, 'updateEvent'])->name('events.update');
         Route::delete('/events/{event}', [AdminDashboardController::class, 'destroyEvent'])->name('events.destroy');
+        Route::post('/events/{event}/materials', [AdminDashboardController::class, 'storeEventMaterial'])->name('events.materials.store');
+        Route::delete('/event-materials/{material}', [AdminDashboardController::class, 'destroyEventMaterial'])->name('events.materials.destroy');
 
         Route::get('/komunitas', [AdminDashboardController::class, 'komunitas'])->name('komunitas');
         Route::patch('/komunitas/{thread}/toggle-solve', [AdminDashboardController::class, 'toggleSolveThread'])->name('komunitas.toggleSolve');

@@ -13,6 +13,7 @@ use App\Models\MataKuliahPraktikum;
 use App\Models\RuangLab;
 use App\Models\Fasilitas;
 use App\Models\Event;
+use App\Models\EventMaterial;
 use App\Models\Thread;
 use App\Models\PengajuanLayanan;
 use App\Models\Dosen;
@@ -352,6 +353,9 @@ class AdminDashboardController extends Controller
 
         // Simpan ke private/local storage agar terlindungi dari direct public link
         $filePath = $request->file('file_modul')->store('modul_praktikum', 'local');
+        if (!$filePath) {
+            return back()->with('error', 'Gagal mengunggah berkas PDF modul ke penyimpanan server. Pastikan konfigurasi storage aktif.');
+        }
 
         ModulPraktikum::create([
             'mata_kuliah_id' => $validated['mata_kuliah_id'],
@@ -625,19 +629,22 @@ class AdminDashboardController extends Controller
      */
     public function events(): View
     {
-        $events = Event::latest()->paginate(15);
+        $events = Event::with('materials')->withCount('materials')->latest()->paginate(15);
         return view('admin.events.index', compact('events'));
     }
 
     public function storeEvent(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'judul'       => 'required|string|max:255',
-            'kategori'    => 'required|in:Workshop,Praktikum,Sharing Session',
-            'tanggal'     => 'required|date',
-            'lokasi'      => 'required|string|max:150',
-            'mentor_nama' => 'nullable|string|max:100',
-            'thumbnail'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'judul'         => 'required|string|max:255',
+            'kategori'      => 'required|in:Workshop,Praktikum,Sharing Session',
+            'tanggal'       => 'required|date',
+            'lokasi'        => 'required|string|max:150',
+            'mentor_nama'   => 'nullable|string|max:100',
+            'thumbnail'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'archive_file'  => 'nullable|file|mimes:pdf,ppt,pptx,doc,docx,zip,jpg,jpeg,png,webp|max:15360',
+            'archive_title' => 'nullable|string|max:150',
+            'archive_link'  => 'nullable|url|max:500',
         ]);
 
         $slug = \Illuminate\Support\Str::slug($validated['judul']) . '-' . rand(100, 999);
@@ -647,7 +654,7 @@ class AdminDashboardController extends Controller
             $thumbnailPath = $request->file('thumbnail')->store('events', 'public');
         }
 
-        Event::create([
+        $event = Event::create([
             'judul'             => $validated['judul'],
             'slug'              => $slug,
             'kategori'          => $validated['kategori'],
@@ -660,7 +667,90 @@ class AdminDashboardController extends Controller
             'status_registrasi' => 'Closed',
         ]);
 
+        if ($request->hasFile('archive_file')) {
+            $file = $request->file('archive_file');
+            $ext = strtolower($file->getClientOriginalExtension());
+            $tipe = match (true) {
+                $ext === 'pdf' => 'pdf',
+                in_array($ext, ['ppt', 'pptx']) => 'ppt',
+                in_array($ext, ['jpg', 'jpeg', 'png', 'webp']) => 'image',
+                default => 'doc',
+            };
+            $archivePath = $file->store('event_materials', 'public');
+            if ($archivePath) {
+                EventMaterial::create([
+                    'event_id'  => $event->id,
+                    'nama'      => $validated['archive_title'] ?: $file->getClientOriginalName(),
+                    'tipe'      => $tipe,
+                    'file_path' => $archivePath,
+                ]);
+            }
+        }
+
+        if (!empty($validated['archive_link'])) {
+            EventMaterial::create([
+                'event_id'   => $event->id,
+                'nama'       => $validated['archive_title'] ?: 'Tautan Dokumentasi',
+                'tipe'       => 'link',
+                'github_url' => $validated['archive_link'],
+            ]);
+        }
+
         return back()->with('success', 'Agenda baru berhasil ditambahkan.');
+    }
+
+    public function storeEventMaterial(Request $request, Event $event): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama'         => 'nullable|string|max:150',
+            'archive_file' => 'nullable|file|mimes:pdf,ppt,pptx,doc,docx,zip,jpg,jpeg,png,webp|max:15360',
+            'archive_link' => 'nullable|url|max:500',
+        ]);
+
+        if (!$request->hasFile('archive_file') && empty($validated['archive_link'])) {
+            return back()->with('error', 'Harap unggah file dokumentasi atau masukkan tautan dokumentasi.');
+        }
+
+        if ($request->hasFile('archive_file')) {
+            $file = $request->file('archive_file');
+            $ext = strtolower($file->getClientOriginalExtension());
+            $tipe = match (true) {
+                $ext === 'pdf' => 'pdf',
+                in_array($ext, ['ppt', 'pptx']) => 'ppt',
+                in_array($ext, ['jpg', 'jpeg', 'png', 'webp']) => 'image',
+                default => 'doc',
+            };
+            $archivePath = $file->store('event_materials', 'public');
+            if (!$archivePath) {
+                return back()->with('error', 'Gagal mengunggah berkas arsip ke storage server.');
+            }
+            EventMaterial::create([
+                'event_id'  => $event->id,
+                'nama'      => $validated['nama'] ?: $file->getClientOriginalName(),
+                'tipe'      => $tipe,
+                'file_path' => $archivePath,
+            ]);
+        }
+
+        if (!empty($validated['archive_link'])) {
+            EventMaterial::create([
+                'event_id'   => $event->id,
+                'nama'       => $validated['nama'] ?: 'Tautan Dokumentasi / Materi',
+                'tipe'       => 'link',
+                'github_url' => $validated['archive_link'],
+            ]);
+        }
+
+        return back()->with('success', 'File arsip & dokumentasi berhasil ditambahkan ke agenda.');
+    }
+
+    public function destroyEventMaterial(EventMaterial $material): RedirectResponse
+    {
+        if ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
+            Storage::disk('public')->delete($material->file_path);
+        }
+        $material->delete();
+        return back()->with('success', 'Berkas arsip berhasil dihapus.');
     }
 
     public function updateEvent(Request $request, Event $event): RedirectResponse
@@ -698,6 +788,11 @@ class AdminDashboardController extends Controller
     {
         if ($event->thumbnail_path && Storage::disk('public')->exists($event->thumbnail_path)) {
             Storage::disk('public')->delete($event->thumbnail_path);
+        }
+        foreach ($event->materials as $mat) {
+            if ($mat->file_path && Storage::disk('public')->exists($mat->file_path)) {
+                Storage::disk('public')->delete($mat->file_path);
+            }
         }
         $event->delete();
         return back()->with('success', 'Event berhasil dihapus.');
