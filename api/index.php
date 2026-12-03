@@ -22,4 +22,10 @@ if (
     $_SERVER['SERVER_PORT'] = '443';
 }
 
+// Normalisasi SCRIPT_NAME / PHP_SELF agar Symfony/Laravel tidak menganggap "/api"
+// sebagai base path (yang membuat semua route /api/* terkena 404 di Vercel).
+$_SERVER['SCRIPT_FILENAME'] = __DIR__ . '/../public/index.php';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 require __DIR__ . '/../public/index.php';
