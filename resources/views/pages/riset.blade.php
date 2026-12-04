@@ -88,7 +88,13 @@
                         $dosenImg = null;
                         if (!empty($d->foto_path)) {
                             $cleanFoto = ltrim(preg_replace('#^storage/#', '', $d->foto_path), '/');
-                            $dosenImg = str_starts_with($d->foto_path, 'http') ? $d->foto_path : asset('storage/' . $cleanFoto);
+                            if (str_starts_with($d->foto_path, 'http')) {
+                                $dosenImg = $d->foto_path;
+                            } elseif (file_exists(public_path($cleanFoto))) {
+                                $dosenImg = asset($cleanFoto);
+                            } else {
+                                $dosenImg = asset('storage/' . $cleanFoto);
+                            }
                         } else {
                             $dosenImg = 'https://ui-avatars.com/api/?name=' . urlencode($d->nama) . '&background=172B4D&color=ffffff';
                         }

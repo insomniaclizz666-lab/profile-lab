@@ -9,82 +9,6 @@
     </div>
     @endif
 
-    <!-- MODAL: LOGIN SISTEM (Role-Based Access Preparation) -->
-    <div id="loginModal" class="fixed inset-0 z-50 bg-[#172B4D]/75 backdrop-blur-sm items-center justify-center p-4" style="display:none;">
-        <div class="bg-[#FFFDF7] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in border border-[#7BA68D]/40">
-            <!-- Modal Header -->
-            <div class="bg-[#172B4D] p-6 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-xl font-bold">Login Sistem Wargalab SI</h3>
-                    <p class="text-xs text-[#F4E6C1]/90 mt-1">Pintu Masuk Terpadu Civitas Akademika UTM</p>
-                </div>
-                <button onclick="closeLoginModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Modal Content & Form -->
-            <div class="p-6">
-                <!-- Role Selector Tabs -->
-                <div class="mb-5">
-                    <label class="block text-xs font-bold text-[#2E3D1F]/75 uppercase tracking-wider mb-2">Pilih Peran Pengguna</label>
-                    <div class="grid grid-cols-4 gap-1 p-1 bg-[#F4E6C1]/50 rounded-xl border border-[#7BA68D]/40 text-xs font-semibold">
-                        <button type="button" onclick="setRole('Mahasiswa')" id="roleBtn-Mahasiswa" class="py-1.5 rounded-lg bg-[#172B4D] text-white shadow-sm transition">Mhs</button>
-                        <button type="button" onclick="setRole('Dosen')" id="roleBtn-Dosen" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Dosen</button>
-                        <button type="button" onclick="setRole('Laboran')" id="roleBtn-Laboran" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Laboran</button>
-                        <button type="button" onclick="setRole('Admin')" id="roleBtn-Admin" class="py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition">Admin</button>
-                    </div>
-                </div>
-
-                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-                    <div>
-                        <label id="identityLabel" class="block text-xs font-semibold text-[#172B4D] mb-1">Nomor Induk Mahasiswa (NIM)</label>
-                        <div class="relative">
-                            <input 
-                                type="text" 
-                                id="identityInput"
-                                required 
-                                placeholder="Contoh: 230411100001" 
-                                class="w-full px-4 py-2.5 text-sm rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:outline-none focus:ring-2 focus:ring-[#172B4D] focus:border-[#172B4D] transition"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-xs font-semibold text-[#172B4D]">Kata Sandi / PIN</label>
-                            <a href="javascript:void(0)" onclick="alert('Silakan hubungi admin laboratorium via helpdesk untuk reset kata sandi.')" class="text-[11px] text-[#172B4D] hover:text-[#F28C28] hover:underline font-medium">Lupa Sandi?</a>
-                        </div>
-                        <input 
-                             type="password" 
-                            required 
-                            placeholder="••••••••" 
-                            class="w-full px-4 py-2.5 text-sm rounded-xl border border-[#7BA68D]/50 bg-white text-[#2E3D1F] focus:outline-none focus:ring-2 focus:ring-[#172B4D] focus:border-[#172B4D] transition"
-                        />
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs text-[#2E3D1F]">
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" class="rounded text-[#172B4D] focus:ring-[#172B4D]">
-                            <span>Ingat sesi saya</span>
-                        </label>
-                        <span id="roleIndicator" class="font-medium text-[#172B4D]">Login sebagai: Mahasiswa</span>
-                    </div>
-
-                    <button type="submit" class="w-full py-3 bg-[#F28C28] hover:bg-[#dc7a19] text-white font-bold rounded-xl shadow-md transition active:scale-95 text-sm">
-                        Masuk ke Dashboard
-                    </button>
-                </form>
-
-                <div class="mt-4 pt-4 border-t border-[#7BA68D]/30 text-center text-xs text-[#2E3D1F]/65">
-                    Akses dilindungi SSO & enkripsi kampus Universitas Trunojoyo Madura.
-                </div>
-            </div>
-        </div>
-    </div>
-
     @php
         $daftarRuangLab = \App\Models\RuangLab::where('is_active', true)->orderBy('kode')->get();
     @endphp
@@ -136,10 +60,11 @@
                     <div>
                         <label class="block font-semibold text-[#172B4D] mb-1">Sesi Waktu <span class="text-rose-500">*</span></label>
                         <select name="sesi" id="inputSesiPinjam" onchange="cekKetersediaanJadwal()" class="w-full px-3.5 py-2 rounded-xl border border-[#7BA68D]/50 focus:ring-2 focus:ring-[#172B4D] focus:outline-none bg-white text-[#2E3D1F]">
-                            <option value="Pagi (08:00 - 12:00)">Pagi (08:00 - 12:00 WIB)</option>
-                            <option value="Siang (13:00 - 17:00)">Siang (13:00 - 17:00 WIB)</option>
-                            <option value="Malam (18:30 - 21:00)">Malam (18:30 - 21:00 WIB)</option>
-                            <option value="Full Day (08:00 - 17:00)">Full Day (08:00 - 17:00 WIB)</option>
+                            <option value="Pagi (07:00 - 09:30)">Pagi (07:00 - 09:30 WIB)</option>
+                            <option value="Pagi ke Siang (09:30 - 12:00)">Pagi ke Siang (09:30 - 12:00 WIB)</option>
+                            <option value="Siang (12:35 - 15:05)">Siang (12:35 - 15:05 WIB)</option>
+                            <option value="Sore (15:05 - 17:35)">Sore (15:05 - 17:35 WIB)</option>
+                            <option value="Weekend Full Day (07:00 - 17:35)">Weekend Full Day (07:00 - 17:35 WIB)</option>
                         </select>
                     </div>
                 </div>
@@ -212,55 +137,29 @@
             close.classList.toggle('hidden');
         }
 
-        // Modal Login Handlers
-        let currentRole = 'Mahasiswa';
+        // Sinkronkan pilihan sesi modal dengan weekday (4 sesi) vs weekend (1 hari full)
+        function syncSesiPinjamByDate(tanggalStr) {
+            const sesiSelect = document.getElementById('inputSesiPinjam');
+            if (!sesiSelect || !tanggalStr) return;
 
-        function openLoginModal() {
-            document.getElementById('loginModal').style.display = 'flex';
-        }
+            const d = new Date(tanggalStr + 'T00:00:00');
+            const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+            const currentVal = sesiSelect.value;
 
-        function closeLoginModal() {
-            document.getElementById('loginModal').style.display = 'none';
-        }
-
-        function setRole(role) {
-            currentRole = role;
-            const roles = ['Mahasiswa', 'Dosen', 'Laboran', 'Admin'];
-            roles.forEach(r => {
-                const btn = document.getElementById(`roleBtn-${r}`);
-                if (r === role) {
-                    btn.className = 'py-1.5 rounded-lg bg-[#172B4D] text-white shadow-sm transition';
-                } else {
-                    btn.className = 'py-1.5 rounded-lg text-[#2E3D1F] hover:text-[#172B4D] transition';
-                }
-            });
-
-            // Adjust input labels based on role
-            const identityLabel = document.getElementById('identityLabel');
-            const identityInput = document.getElementById('identityInput');
-            const roleIndicator = document.getElementById('roleIndicator');
-
-            roleIndicator.innerText = `Login sebagai: ${role}`;
-
-            if (role === 'Mahasiswa') {
-                identityLabel.innerText = 'Nomor Induk Mahasiswa (NIM)';
-                identityInput.placeholder = 'Contoh: 230411100001';
-            } else if (role === 'Dosen') {
-                identityLabel.innerText = 'Nomor Induk Pegawai (NIP)';
-                identityInput.placeholder = 'Contoh: 198501012010121001';
-            } else if (role === 'Laboran') {
-                identityLabel.innerText = 'ID Laboran / NIP';
-                identityInput.placeholder = 'Contoh: LAB-SI-02';
+            if (isWeekend) {
+                sesiSelect.innerHTML = '<option value="Weekend Full Day (07:00 - 17:35)">Weekend Full Day (07:00 - 17:35 WIB)</option>';
             } else {
-                identityLabel.innerText = 'Username Administrator';
-                identityInput.placeholder = 'admin_labsi';
+                const weekdayOptions = [
+                    ['Pagi (07:00 - 09:30)', 'Pagi (07:00 - 09:30 WIB)'],
+                    ['Pagi ke Siang (09:30 - 12:00)', 'Pagi ke Siang (09:30 - 12:00 WIB)'],
+                    ['Siang (12:35 - 15:05)', 'Siang (12:35 - 15:05 WIB)'],
+                    ['Sore (15:05 - 17:35)', 'Sore (15:05 - 17:35 WIB)'],
+                ];
+                sesiSelect.innerHTML = weekdayOptions.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+                if (weekdayOptions.some(([val]) => val === currentVal)) {
+                    sesiSelect.value = currentVal;
+                }
             }
-        }
-
-        function handleLoginSubmit(event) {
-            event.preventDefault();
-            alert(`Simulasi Otentikasi Berhasil!\n\nPeran: ${currentRole}\nSistem akan mengarahkan Anda ke Dashboard ${currentRole} Wargalab SI UTM.`);
-            closeLoginModal();
         }
 
         // Modal Peminjaman Alat & Ruang
@@ -314,6 +213,7 @@
                 const ruangSelect = document.getElementById('inputRuangLabId');
                 const tanggalInput = document.getElementById('inputTanggalPinjam');
                 const sesiSelect = document.getElementById('inputSesiPinjam');
+                syncSesiPinjamByDate(tanggalInput ? tanggalInput.value : '');
                 const box = document.getElementById('availabilityBox');
                 const title = document.getElementById('availabilityTitle');
                 const desc = document.getElementById('availabilityDesc');
@@ -323,7 +223,7 @@
 
                 const ruangId = ruangSelect ? ruangSelect.value : '';
                 const tanggal = tanggalInput ? tanggalInput.value : '';
-                const sesi = sesiSelect ? sesiSelect.value : 'Pagi (08:00 - 12:00)';
+                const sesi = sesiSelect ? sesiSelect.value : 'Pagi (07:00 - 09:30)';
 
                 if (!ruangId) {
                     box.className = 'p-3.5 rounded-xl border transition-all text-xs flex flex-col gap-2 bg-[#F4E6C1]/50 border-[#7BA68D]/50 text-[#172B4D]';
@@ -415,25 +315,13 @@
         }
 
         // Action Handlers
-        function handleLamarRiset(judul, dosen) {
-            const confirmed = confirm(`Konfirmasi Pendaftaran Asisten Riset:\n\nProyek: "${judul}"\nPembimbing: ${dosen}\n\nLanjutkan dengan menyinkronkan profil akademis & transkrip nilai Anda?`);
-            if (confirmed) {
-                alert('Lamaran asisten riset berhasil dikirim ke Dosen Pembimbing. Pengumuman seleksi berkas akan diumumkan melalui portal akademik ini.');
-            }
-        }
-
         function handleDownloadModul() {
-            alert('Mengunduh Bundle Modul Praktikum Semester Gasal 2026/2027 (Format ZIP/PDF)...\n\nBerisi: Praktikum Jarkom, Basis Data Lanjut, Rekayasa Web, & Audit SI.');
-        }
-
-        function handleDaftarCO() {
-            alert('Membuka Formulir Pendaftaran CO / Asisten Laboratorium Baru Semester Gasal 2026/2027.\n\nPastikan Anda telah lulus mata kuliah bersangkutan minimal dengan nilai A- dan memiliki integritas akademik.');
+            window.location.href = "{{ route('modul.index') }}";
         }
 
         // Close modal on escape key
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
-                closeLoginModal();
                 closePinjamModal();
             }
         });

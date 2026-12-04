@@ -93,17 +93,6 @@ class HomeController extends Controller
     }
 
     /**
-     * Menampilkan halaman laboratorium & modul praktikum.
-     */
-    public function laboratorium(): View
-    {
-        $ruangLab     = RuangLab::with(['mataKuliah.modul'])->where('is_active', true)->get();
-        $laboratorium = MataKuliahPraktikum::with(['ruangLab', 'modul'])->get();
-
-        return view('pages.laboratorium', compact('ruangLab', 'laboratorium'));
-    }
-
-    /**
      * Menampilkan halaman aktivitas / agenda akademik laboratorium.
      * Mengonversi Eloquent collection ke array yang kompatibel dengan view.
      */
@@ -201,14 +190,6 @@ class HomeController extends Controller
         }
 
         return view('pages.aktifitas', compact('events'));
-    }
-
-    /**
-     * Alias untuk akademik.
-     */
-    public function akademik(): View
-    {
-        return $this->aktifitas();
     }
 
     /**
@@ -515,13 +496,37 @@ class HomeController extends Controller
     }
 
     /**
+     * Pemetaan label sesi peminjaman ke rentang waktu standar Lab SI UTM.
+     */
+    private function resolvePeminjamanSesi(string $sesi, ?\Carbon\Carbon $tanggal = null): array
+    {
+        if ($tanggal && $tanggal->isWeekend()) {
+            return ['start' => '07:00:00', 'end' => '17:35:00'];
+        }
+
+        $sesiMap = [
+            'Pagi (07:00 - 09:30)'             => ['start' => '07:00:00', 'end' => '09:30:00'],
+            'Pagi ke Siang (09:30 - 12:00)'    => ['start' => '09:30:00', 'end' => '12:00:00'],
+            'Siang (12:35 - 15:05)'            => ['start' => '12:35:00', 'end' => '15:05:00'],
+            'Sore (15:05 - 17:35)'             => ['start' => '15:05:00', 'end' => '17:35:00'],
+            'Weekend Full Day (07:00 - 17:35)' => ['start' => '07:00:00', 'end' => '17:35:00'],
+            'Pagi (08:00 - 12:00)'             => ['start' => '08:00:00', 'end' => '12:00:00'],
+            'Siang (13:00 - 17:00)'            => ['start' => '13:00:00', 'end' => '17:00:00'],
+            'Malam (18:30 - 21:00)'            => ['start' => '18:30:00', 'end' => '21:00:00'],
+            'Full Day (08:00 - 17:00)'         => ['start' => '08:00:00', 'end' => '17:00:00'],
+        ];
+
+        return $sesiMap[$sesi] ?? ['start' => '07:00:00', 'end' => '09:30:00'];
+    }
+
+    /**
      * Mengecek ketersediaan ruang lab / jadwal peminjaman agar tidak tabrakan dengan jadwal kelas.
      */
     public function cekKetersediaanLab(Request $request): \Illuminate\Http\JsonResponse
     {
         $ruangLabId = $request->input('ruang_lab_id');
         $tanggalStr = $request->input('tanggal');
-        $sesi       = $request->input('sesi', 'Pagi (08:00 - 12:00)');
+        $sesi       = $request->input('sesi', 'Pagi (07:00 - 09:30)');
 
         if (!$ruangLabId || !$tanggalStr) {
             return response()->json([
@@ -561,13 +566,7 @@ class HomeController extends Controller
         ];
         $hari = $daysMap[$tanggal->dayOfWeek] ?? 'Senin';
 
-        $sesiMap = [
-            'Pagi (08:00 - 12:00)'     => ['start' => '08:00:00', 'end' => '12:00:00'],
-            'Siang (13:00 - 17:00)'    => ['start' => '13:00:00', 'end' => '17:00:00'],
-            'Malam (18:30 - 21:00)'    => ['start' => '18:30:00', 'end' => '21:00:00'],
-            'Full Day (08:00 - 17:00)' => ['start' => '08:00:00', 'end' => '17:00:00'],
-        ];
-        $currentSesi = $sesiMap[$sesi] ?? ['start' => '08:00:00', 'end' => '17:00:00'];
+        $currentSesi = $this->resolvePeminjamanSesi($sesi, $tanggal);
 
         // 1. Cek bentrok dengan Jadwal Kelas Praktikum Rutin
         $kelasSchedules = \App\Models\MataKuliahPraktikum::where('ruang_lab_id', $ruangLabId)
@@ -633,12 +632,9 @@ class HomeController extends Controller
 
         $bentrokPeminjaman = null;
         foreach ($peminjamanExisting as $p) {
-            $pStart = '08:00:00';
-            $pEnd   = '17:00:00';
-            if (!empty($p->sesi) && isset($sesiMap[$p->sesi])) {
-                $pStart = $sesiMap[$p->sesi]['start'];
-                $pEnd   = $sesiMap[$p->sesi]['end'];
-            }
+            $pRange = $this->resolvePeminjamanSesi($p->sesi ?? '', $tanggal);
+            $pStart = $p->jam_mulai ? substr($p->jam_mulai, 0, 8) : $pRange['start'];
+            $pEnd   = $p->jam_selesai ? substr($p->jam_selesai, 0, 8) : $pRange['end'];
 
             $jadwalHariIni[] = [
                 'tipe'       => 'Peminjaman Lab',
@@ -738,21 +734,17 @@ class HomeController extends Controller
         }
 
         $tanggalPinjam = !empty($validated['tanggal_mulai']) ? \Carbon\Carbon::parse($validated['tanggal_mulai']) : now()->addDay();
-        $sesi = $validated['sesi'] ?? 'Pagi (08:00 - 12:00)';
+        $sesi = $validated['sesi'] ?? ($tanggalPinjam->isWeekend() ? 'Weekend Full Day (07:00 - 17:35)' : 'Pagi (07:00 - 09:30)');
+        if ($tanggalPinjam->isWeekend()) {
+            $sesi = 'Weekend Full Day (07:00 - 17:35)';
+        }
         $ruangId = $validated['ruang_lab_id'] ?? null;
+        $currentSesi = $this->resolvePeminjamanSesi($sesi, $tanggalPinjam);
 
         // Validasi Anti-Bentrok sisi Server jika memilih ruang lab
         if ($ruangId) {
             $daysMap = [0 => 'Minggu', 1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'];
             $hari = $daysMap[$tanggalPinjam->dayOfWeek] ?? 'Senin';
-
-            $sesiMap = [
-                'Pagi (08:00 - 12:00)'     => ['start' => '08:00:00', 'end' => '12:00:00'],
-                'Siang (13:00 - 17:00)'    => ['start' => '13:00:00', 'end' => '17:00:00'],
-                'Malam (18:30 - 21:00)'    => ['start' => '18:30:00', 'end' => '21:00:00'],
-                'Full Day (08:00 - 17:00)' => ['start' => '08:00:00', 'end' => '17:00:00'],
-            ];
-            $currentSesi = $sesiMap[$sesi] ?? ['start' => '08:00:00', 'end' => '17:00:00'];
 
             // Cek kelas
             $bentrokKelas = \App\Models\MataKuliahPraktikum::where('ruang_lab_id', $ruangId)
@@ -787,12 +779,18 @@ class HomeController extends Controller
                 );
             }
 
-            // Cek peminjaman yang sudah ada
+            // Cek peminjaman yang sudah ada (berdasarkan irisan jam)
             $bentrokPinjam = \App\Models\Peminjaman::where('ruang_lab_id', $ruangId)
                 ->where('tanggal_mulai', $tanggalPinjam->toDateString())
                 ->whereIn('status', ['Disetujui'])
-                ->where(function ($q) use ($sesi) {
-                    $q->where('sesi', $sesi)->orWhere('sesi', 'Full Day (08:00 - 17:00)');
+                ->where(function ($q) use ($sesi, $currentSesi) {
+                    $q->where('sesi', $sesi)
+                      ->orWhere(function ($qTime) use ($currentSesi) {
+                          $qTime->whereNotNull('jam_mulai')
+                                ->whereNotNull('jam_selesai')
+                                ->where('jam_mulai', '<', substr($currentSesi['end'], 0, 5))
+                                ->where('jam_selesai', '>', substr($currentSesi['start'], 0, 5));
+                      });
                 })
                 ->first();
 
@@ -804,19 +802,8 @@ class HomeController extends Controller
             }
         }
 
-        // Tentukan jam mulai dan selesai berdasarkan sesi
-        $jamMulai = '08:00';
-        $jamSelesai = '12:00';
-        if (str_contains($sesi, '13:00')) {
-            $jamMulai = '13:00';
-            $jamSelesai = '17:00';
-        } elseif (str_contains($sesi, '18:30')) {
-            $jamMulai = '18:30';
-            $jamSelesai = '21:00';
-        } elseif (str_contains($sesi, 'Full Day')) {
-            $jamMulai = '08:00';
-            $jamSelesai = '17:00';
-        }
+        $jamMulai   = substr($currentSesi['start'], 0, 5);
+        $jamSelesai = substr($currentSesi['end'], 0, 5);
 
         Peminjaman::create([
             'user_id'         => Auth::id(),

@@ -41,11 +41,11 @@
                 <div>
                     <h4 class="text-sm font-bold tracking-wider uppercase text-[#F4E6C1] mb-4">Layanan & Dokumen</h4>
                     <ul class="space-y-2.5 text-xs text-white/80">
-                        <li><a href="javascript:void(0)" onclick="openLoginModal()" class="hover:text-[#F28C28] transition">Portal Login Multi-Peran</a></li>
-                        <li><a href="#fasilitas" class="hover:text-[#F28C28] transition">Formulir Peminjaman Perangkat</a></li>
-                        <li><a href="#profil" class="hover:text-[#F28C28] transition">Buku Pedoman Tata Tertib Lab</a></li>
-                        <li><a href="#akademik" class="hover:text-[#F28C28] transition">Repository Modul Praktikum</a></li>
-                        <li><a href="javascript:void(0)" onclick="alert('Layanan Bebas Lab Skripsi dapat diakses saat menjelang wisuda periode terdaftar.')" class="hover:text-[#F28C28] transition">Surat Keterangan Bebas Lab</a></li>
+                        <li><a href="{{ route('profile.edit') }}" class="hover:text-[#F28C28] transition">Pengaturan Akun</a></li>
+                        <li><a href="{{ route('fasilitas') }}" class="hover:text-[#F28C28] transition">Formulir Peminjaman Perangkat</a></li>
+                        <li><a href="{{ route('home') }}#profil" class="hover:text-[#F28C28] transition">Buku Pedoman Tata Tertib Lab</a></li>
+                        <li><a href="{{ route('modul.index') }}" class="hover:text-[#F28C28] transition">Repository Modul Praktikum</a></li>
+                        <li><a href="{{ route('komunitas') }}" class="hover:text-[#F28C28] transition">Forum Komunitas Lab SI</a></li>
                     </ul>
                 </div>
 

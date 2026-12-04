@@ -17,10 +17,8 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 Route::middleware('auth')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/fasilitas', [HomeController::class, 'fasilitas'])->name('fasilitas');
-    Route::get('/inventaris', [HomeController::class, 'fasilitas']);
     Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
     Route::get('/riset', [HomeController::class, 'riset'])->name('riset');
-    Route::get('/laboratorium', [HomeController::class, 'laboratorium'])->name('laboratorium');
     Route::get('/aktifitas', [HomeController::class, 'aktifitas'])->name('aktifitas');
 
     // Forum Komunitas & Pengaturan Akun

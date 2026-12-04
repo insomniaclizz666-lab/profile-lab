@@ -124,7 +124,7 @@ class AdminDashboardController extends Controller
         ]);
 
         LabBlackoutDate::create([
-            'ruang_lab_id'    => $validated['ruang_lab_id'],
+            'ruang_lab_id'    => $validated['ruang_lab_id'] ?? null,
             'tanggal_mulai'   => $validated['tanggal_mulai'],
             'tanggal_selesai' => $validated['tanggal_selesai'],
             'keterangan'      => $validated['keterangan'],
@@ -189,7 +189,7 @@ class AdminDashboardController extends Controller
             'ruang_lab_id'     => 'nullable|exists:ruang_lab,id',
             'nama_jadwal'      => 'required|string|max:255',
             'hari'             => 'required|array|min:1',
-            'hari.*'           => 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
+            'hari.*'           => 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
             'jam_mulai'        => 'required|date_format:H:i',
             'jam_selesai'      => 'required|date_format:H:i|after:jam_mulai',
             'penanggung_jawab' => 'nullable|string|max:255',
@@ -204,7 +204,7 @@ class AdminDashboardController extends Controller
 
         foreach ($validated['hari'] as $hari) {
             JadwalRutinLab::create([
-                'ruang_lab_id'     => $validated['ruang_lab_id'] ?: null,
+                'ruang_lab_id'     => ($validated['ruang_lab_id'] ?? null) ?: null,
                 'nama_jadwal'      => $validated['nama_jadwal'],
                 'hari'             => $hari,
                 'jam_mulai'        => $jamMulai,
@@ -224,7 +224,7 @@ class AdminDashboardController extends Controller
         $validated = $request->validate([
             'ruang_lab_id'     => 'nullable|exists:ruang_lab,id',
             'nama_jadwal'      => 'required|string|max:255',
-            'hari'             => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
+            'hari'             => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
             'jam_mulai'        => 'required|string|max:8',
             'jam_selesai'      => 'required|string|max:8',
             'penanggung_jawab' => 'nullable|string|max:255',
@@ -240,7 +240,7 @@ class AdminDashboardController extends Controller
         }
 
         $jadwalRutin->update([
-            'ruang_lab_id'     => $validated['ruang_lab_id'] ?: null,
+            'ruang_lab_id'     => ($validated['ruang_lab_id'] ?? null) ?: null,
             'nama_jadwal'      => $validated['nama_jadwal'],
             'hari'             => $validated['hari'],
             'jam_mulai'        => $jamMulai,
@@ -288,7 +288,7 @@ class AdminDashboardController extends Controller
         }
 
         $mataKuliah->update([
-            'ruang_lab_id'   => $validated['ruang_lab_id'] ?: null,
+            'ruang_lab_id'   => ($validated['ruang_lab_id'] ?? null) ?: null,
             'hari'           => $validated['hari'],
             'jam_mulai'      => $jamMulai,
             'jam_selesai'    => $jamSelesai,
@@ -465,7 +465,7 @@ class AdminDashboardController extends Controller
             'kategori'            => $validated['kategori'],
             'status_ketersediaan' => $validated['status_ketersediaan'],
             'bisa_dipinjam'       => $bisaDipinjam,
-            'deskripsi_singkat'   => $validated['deskripsi_singkat'],
+            'deskripsi_singkat'   => $validated['deskripsi_singkat'] ?? null,
             'sasaran'             => $validated['sasaran'],
             'cakupan'             => $cakupan,
             'urutan'              => $validated['urutan'] ?? 0,
@@ -510,7 +510,7 @@ class AdminDashboardController extends Controller
             'kategori'            => $validated['kategori'],
             'status_ketersediaan' => $validated['status_ketersediaan'],
             'bisa_dipinjam'       => $bisaDipinjam,
-            'deskripsi_singkat'   => $validated['deskripsi_singkat'],
+            'deskripsi_singkat'   => $validated['deskripsi_singkat'] ?? null,
             'sasaran'             => $validated['sasaran'],
             'cakupan'             => $cakupan,
             'urutan'              => $validated['urutan'] ?? $fasilitas->urutan,
@@ -661,7 +661,7 @@ class AdminDashboardController extends Controller
             'kuota_total'       => 0,
             'tanggal'           => $validated['tanggal'],
             'lokasi'            => $validated['lokasi'],
-            'mentor_nama'       => $validated['mentor_nama'],
+            'mentor_nama'       => $validated['mentor_nama'] ?? null,
             'thumbnail_path'    => $thumbnailPath,
             'status'            => 'Akan Datang',
             'status_registrasi' => 'Closed',
@@ -777,7 +777,7 @@ class AdminDashboardController extends Controller
             'kategori'    => $validated['kategori'],
             'tanggal'     => $validated['tanggal'],
             'lokasi'      => $validated['lokasi'],
-            'mentor_nama' => $validated['mentor_nama'],
+            'mentor_nama' => $validated['mentor_nama'] ?? null,
             'status'      => $validated['status'],
         ]);
 
@@ -848,12 +848,12 @@ class AdminDashboardController extends Controller
 
         Dosen::create([
             'nama'         => $validated['nama'],
-            'nip'          => $validated['nip'],
+            'nip'          => $validated['nip'] ?? null,
             'prodi'        => $validated['prodi'],
-            'keahlian'     => $validated['keahlian'],
-            'bidang_minat' => $validated['bidang_minat'],
-            'email'        => $validated['email'],
-            'no_telp'      => $validated['no_telp'],
+            'keahlian'     => $validated['keahlian'] ?? null,
+            'bidang_minat' => $validated['bidang_minat'] ?? null,
+            'email'        => $validated['email'] ?? null,
+            'no_telp'      => $validated['no_telp'] ?? null,
             'foto_path'    => $fotoPath,
             'is_active'    => true,
         ]);
@@ -882,12 +882,12 @@ class AdminDashboardController extends Controller
         }
 
         $dosen->nama         = $validated['nama'];
-        $dosen->nip          = $validated['nip'];
+        $dosen->nip          = $validated['nip'] ?? null;
         $dosen->prodi        = $validated['prodi'];
-        $dosen->keahlian     = $validated['keahlian'];
-        $dosen->bidang_minat = $validated['bidang_minat'];
-        $dosen->email        = $validated['email'];
-        $dosen->no_telp      = $validated['no_telp'];
+        $dosen->keahlian     = $validated['keahlian'] ?? null;
+        $dosen->bidang_minat = $validated['bidang_minat'] ?? null;
+        $dosen->email        = $validated['email'] ?? null;
+        $dosen->no_telp      = $validated['no_telp'] ?? null;
         $dosen->save();
 
         return back()->with('success', 'Data dosen/peneliti berhasil diperbarui.');
@@ -929,8 +929,8 @@ class AdminDashboardController extends Controller
         }
 
         $profil->nama      = $validated['nama'];
-        $profil->gelar     = $validated['gelar'];
-        $profil->deskripsi = $validated['deskripsi'];
+        $profil->gelar     = $validated['gelar'] ?? null;
+        $profil->deskripsi = $validated['deskripsi'] ?? null;
         $profil->save();
 
         return back()->with('success', 'Profil pimpinan laboratorium berhasil diperbarui.');
@@ -979,7 +979,7 @@ class AdminDashboardController extends Controller
             'judul'        => $validated['judul'],
             'slug'         => $slug,
             'kategori'     => $validated['kategori'],
-            'ringkasan'    => $validated['ringkasan'],
+            'ringkasan'    => $validated['ringkasan'] ?? null,
             'isi'          => $validated['isi'],
             'penulis'      => $validated['penulis'] ?? 'Admin Lab SI',
             'foto_path'    => $fotoPath,
@@ -1011,7 +1011,7 @@ class AdminDashboardController extends Controller
 
         $berita->judul     = $validated['judul'];
         $berita->kategori  = $validated['kategori'];
-        $berita->ringkasan = $validated['ringkasan'];
+        $berita->ringkasan = $validated['ringkasan'] ?? null;
         $berita->isi       = $validated['isi'];
         $berita->penulis   = $validated['penulis'] ?? 'Admin Lab SI';
         $berita->is_active = $request->has('is_active')
@@ -1059,7 +1059,7 @@ class AdminDashboardController extends Controller
 
         Galeri::create([
             'judul'     => $validated['judul'],
-            'deskripsi' => $validated['deskripsi'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
             'kategori'  => $validated['kategori'],
             'urutan'    => $validated['urutan'] ?? 0,
             'foto_path' => $fotoPath,
@@ -1087,7 +1087,7 @@ class AdminDashboardController extends Controller
         }
 
         $galeri->judul     = $validated['judul'];
-        $galeri->deskripsi = $validated['deskripsi'];
+        $galeri->deskripsi = $validated['deskripsi'] ?? null;
         $galeri->kategori  = $validated['kategori'];
         $galeri->urutan    = $validated['urutan'] ?? 0;
         $galeri->save();
@@ -1123,7 +1123,7 @@ class AdminDashboardController extends Controller
         Testimoni::create([
             'nama'      => $validated['nama'],
             'role'      => $validated['role'],
-            'angkatan'  => $validated['angkatan'],
+            'angkatan'  => $validated['angkatan'] ?? null,
             'kutipan'   => $validated['kutipan'],
             'urutan'    => $validated['urutan'] ?? 0,
             'foto_path' => $fotoPath,
@@ -1153,7 +1153,7 @@ class AdminDashboardController extends Controller
 
         $testimoni->nama     = $validated['nama'];
         $testimoni->role     = $validated['role'];
-        $testimoni->angkatan = $validated['angkatan'];
+        $testimoni->angkatan = $validated['angkatan'] ?? null;
         $testimoni->kutipan  = $validated['kutipan'];
         $testimoni->urutan   = $validated['urutan'] ?? 0;
         $testimoni->save();
@@ -1209,7 +1209,7 @@ class AdminDashboardController extends Controller
             'slug'              => $slug,
             'sasaran'           => $validated['sasaran'],
             'deskripsi_singkat' => $validated['deskripsi_singkat'],
-            'deskripsi_lengkap' => $validated['deskripsi_lengkap'],
+            'deskripsi_lengkap' => $validated['deskripsi_lengkap'] ?? null,
             'cakupan'           => $cakupan,
             'urutan'            => $validated['urutan'] ?? 0,
             'foto_path'         => $fotoPath,
@@ -1247,7 +1247,7 @@ class AdminDashboardController extends Controller
             'judul'             => $validated['judul'],
             'sasaran'           => $validated['sasaran'],
             'deskripsi_singkat' => $validated['deskripsi_singkat'],
-            'deskripsi_lengkap' => $validated['deskripsi_lengkap'],
+            'deskripsi_lengkap' => $validated['deskripsi_lengkap'] ?? null,
             'cakupan'           => $cakupan,
             'urutan'            => $validated['urutan'] ?? $layanan->urutan,
         ]);

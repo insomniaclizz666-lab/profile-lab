@@ -22,7 +22,7 @@
                     <a href="{{ route('fasilitas') }}" class="{{ request()->routeIs('fasilitas') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Fasilitas</a>
                     <a href="{{ route('layanan') }}" class="{{ request()->routeIs('layanan') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Layanan</a>
                     <a href="{{ route('riset') }}" class="{{ request()->routeIs('riset') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Riset</a>
-                    <a href="{{ route('aktifitas') }}" class="{{ request()->routeIs('aktifitas') || request()->routeIs('akademik') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Aktifitas</a>
+                    <a href="{{ route('aktifitas') }}" class="{{ request()->routeIs('aktifitas') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Aktifitas</a>
                     <a href="{{ route('komunitas') }}" class="{{ request()->routeIs('komunitas') ? 'text-[#F28C28] font-bold' : 'text-[#172B4D] hover:text-[#F28C28]' }} transition-colors">Komunitas</a>
                 </nav>
 
