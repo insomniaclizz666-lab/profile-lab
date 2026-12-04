@@ -1,16 +1,15 @@
-# Panduan Deploy Laravel ke Vercel (`vercel-php`)
+# Panduan Deploy Laravel ke Vercel (`Dockerfile.vercel` + FrankenPHP)
 
-Panduan singkat untuk men-deploy aplikasi Laravel + Vite + PostgreSQL (Supabase) ini ke Vercel menggunakan runtime komunitas `vercel-php`.
+Panduan singkat untuk men-deploy aplikasi Laravel + Vite + PostgreSQL (Supabase) ini ke Vercel menggunakan dukungan resmi **Container Images** (`Dockerfile.vercel` + FrankenPHP).
 
 ## 1. Pengaturan di Vercel Project Settings
 
 Saat mengimpor repositori Git ke Vercel (menu **Project Settings → Build & Deployment**), pastikan pengaturannya:
 
-- **Framework Preset**: `Other`
-- **Build Command**: `npm run build`
-- **Output Directory**: `public`
+- **Framework Preset**: `Other` (atau kosongkan override **Build Command** & **Output Directory** di dashboard agar Vercel memakai `Dockerfile.vercel` dan [`vercel.json`](./vercel.json))
+- Pastikan **Build Command**, **Install Command**, dan **Output Directory** di dashboard tidak di-override manual (biarkan default / nonaktif).
 
-> Konfigurasi ini juga sudah didefinisikan di [`vercel.json`](./vercel.json).
+> Konfigurasi container (`"framework": "container"`) didefinisikan di [`vercel.json`](./vercel.json), [`Dockerfile.vercel`](./Dockerfile.vercel), dan [`Caddyfile`](./Caddyfile).
 
 ---
 
@@ -46,6 +45,7 @@ Buka **Project Settings → Environment Variables**, lalu tambahkan variabel ber
 
 Pastikan seluruh migrasi database (termasuk tabel `sessions` dan `cache`) sudah dijalankan ke Supabase sebelum mengakses aplikasi.
 
+
 ### Variabel Tambahan untuk Upload File Permanen (Supabase Storage S3)
 
 Agar fitur upload (gambar komunitas, avatar, surat izin lab, berita, modul praktikum, dll.) tidak error `Read-only file system` di Vercel:
@@ -72,8 +72,8 @@ Jika halaman menampilkan **500 Internal Server Error**:
 
 1. Buka dashboard Vercel dan pilih proyek Anda.
 2. Masuk ke tab **Logs** (atau **Deployments** → pilih deployment aktif → tab **Runtime Logs** / **Functions**).
-3. Filter berdasarkan status `500` atau function `api/index.php`.
-4. Karena `LOG_CHANNEL=stderr` diaktifkan, pesan error dan stack trace Laravel akan tampil langsung di Runtime Logs.
+3. Filter berdasarkan status `500` atau container function utama.
+4. Karena `LOG_CHANNEL=stderr` diaktifkan, pesan error dan stack trace Laravel (serta log FrankenPHP/Caddy) akan tampil langsung di Runtime Logs.
 
 ---
 
